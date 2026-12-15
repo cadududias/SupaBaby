@@ -21,12 +21,14 @@ Fluxogramas em Mermaid, derivados de [requisitos-funcionais.md](requisitos-funci
 ```mermaid
 flowchart LR
     subgraph Pais["Pais"]
+        P0[Pede cadastro pela tela de login]
         P1[Cadastra criança e ficha de saúde]
         P2[Envia necessidades]
         P3[Acompanha status e linha do tempo]
         P4[Avisa ausência]
     end
     subgraph Coord["Coordenador"]
+        C0[Aprova ou recusa cadastro dos pais]
         C1[Cadastra cuidadores]
         C2[Cria turmas]
         C3[Enturma crianças]
@@ -37,6 +39,8 @@ flowchart LR
         U3[Registra ocorrências]
     end
 
+    P0 -->|pedido pendente| C0
+    C0 -->|aprovado| P1
     P1 -->|aviso ao coordenador| C3
     C1 --> C2 --> C3
     C3 -->|criança enturmada| P2
@@ -49,25 +53,54 @@ flowchart LR
 
 ## 2. Acesso e permissões (RF01, RF02)
 
+O coordenador controla quem entra no sistema. Os pais podem pedir cadastro pelo botão da tela de login, mas só acessam depois que o coordenador aprova. O cuidador é cadastrado pelo próprio coordenador (RF05).
+
 ```mermaid
 flowchart TD
     A([Usuário abre o sistema]) --> B{Está logado?}
-    B -- Não --> C[Tela de login]
-    C --> D{Credenciais válidas?}
-    D -- Não --> E[Mensagem de erro]
-    E --> C
-    D -- Sim --> F{Qual o perfil?}
-    B -- Sim --> F
-    F -- Pais --> G[Vê só os dados das próprias crianças]
-    F -- Cuidador --> H[Vê só as crianças das turmas atribuídas a ele]
-    F -- Coordenador --> I[Vê os dados de todas as turmas]
+    B -- Não --> C[Tela de login com botão Cadastrar-se]
+    C --> D{O que o usuário faz?}
+    D -- Entrar --> E{Credenciais válidas?}
+    E -- Não --> F[Mensagem de erro]
+    F --> C
+    E -- Sim --> G{Cadastro aprovado?}
+    G -- Não, aguardando --> H[Mensagem: cadastro aguardando aprovação do coordenador]
+    G -- Não, recusado --> H2[Mensagem: cadastro não aprovado]
+    H --> C
+    H2 --> C
+    G -- Sim --> I{Qual o perfil?}
+    B -- Sim --> I
+    D -- Cadastrar-se --> R[Pais preenchem o cadastro]
+    R --> S[(Cadastro pendente)]
+    S --> T[Coordenador é avisado de novo pedido]
+    I -- Pais --> J[Vê só os dados das próprias crianças]
+    I -- Cuidador --> K[Vê só as crianças das turmas atribuídas a ele]
+    I -- Coordenador --> L[Vê os dados de todas as turmas]
+```
+
+### Aprovação de cadastro pelo coordenador
+
+```mermaid
+flowchart TD
+    A([Coordenador logado]) --> B[Vê a lista de cadastros pendentes]
+    B --> C{Pais reconhecidos pela creche?}
+    C -- Sim --> D[Aprova]
+    C -- Não --> E[Recusa]
+    D --> F[(Cadastro aprovado)]
+    F --> G[Pais passam a conseguir entrar]
+    E --> H[(Cadastro recusado)]
+    H --> I[Pais não acessam o sistema]
+
+    J([Coordenador cadastra cuidador]) --> K[(Cuidador aprovado ao ser criado)]
+    K --> L[Atribui às turmas]
+    L --> M[Cuidador passa a conseguir entrar]
 ```
 
 ## 3. Cadastro da criança e enturmação (RF03, RF04, RF05, RF06)
 
 ```mermaid
 flowchart TD
-    A([Pais logados]) --> B[Cadastra a criança]
+    A([Pais com cadastro aprovado e logados]) --> B[Cadastra a criança]
     B --> C[Preenche a ficha de saúde: alergias, restrições alimentares, condições de saúde, tipo sanguíneo, plano de saúde, pediatra]
     C --> D[(Criança salva, sem turma)]
     D --> E[Coordenador é avisado do novo cadastro]
@@ -228,7 +261,7 @@ flowchart TD
 
 | Requisito | Diagrama |
 | --- | --- |
-| RF01, RF02 | 2 |
+| RF01, RF02 | 2 (inclui aprovação de cadastro pelo coordenador) |
 | RF03, RF04 | 3 |
 | RF05, RF06 | 3 |
 | RF07 a RF10 | 4 |
