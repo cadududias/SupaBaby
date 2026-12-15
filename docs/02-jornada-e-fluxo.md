@@ -92,8 +92,9 @@ flowchart TD
     H --> I[Pais não acessam o sistema]
 
     J([Coordenador cadastra cuidador]) --> K[(Cuidador aprovado ao ser criado)]
-    K --> L[Atribui às turmas]
-    L --> M[Cuidador passa a conseguir entrar]
+    K --> M[Cuidador já pode entrar no sistema]
+    K --> L[Coordenador atribui o cuidador às turmas]
+    L --> N[Cuidador vê apenas as crianças dessas turmas]
 ```
 
 ## 3. Cadastro da criança e enturmação (RF03, RF04, RF05, RF06)
@@ -150,16 +151,16 @@ flowchart TD
     B -- Não --> B1[Bloqueado: aguardar o coordenador enturmar]
     B -- Sim --> C[Informa categoria, prioridade e horário previsto]
     C --> D{Categoria é medicação?}
-    D -- Sim --> E[Fluxo de medicação - seção 6]
+    D -- Sim --> E[Valida nome, dose e receita conforme a seção 6]
     D -- Não --> F
     E --> F{É recorrente?}
     F -- Sim --> G[Fluxo de recorrência - seção 7]
-    F -- Não --> H
-    G --> H[(Necessidade criada com status pendente)]
-    H --> I[Cuidador vê a necessidade na sua turma]
-    I --> J{Criança em período de ausência?}
+    F -- Não --> J{Criança em período de ausência?}
+    G -->|A cada horário da regra| J
     J -- Sim --> K[Suspensa: sem alerta e sem pendência]
-    J -- Não --> L[Cuidador atende no horário]
+    J -- Não --> H[(Necessidade pendente)]
+    H --> I[Cuidador vê a necessidade na sua turma]
+    I --> L[Cuidador atende no horário e, para medicação, segue a seção 6]
     L --> M{Conseguiu executar?}
     M -- Sim --> N[Marca como executada]
     M -- Não --> O[Marca como não executada]
@@ -169,8 +170,8 @@ flowchart TD
     P -- Sim --> Q[(Status: não executada, com justificativa)]
     N --> R[(Status: atendida)]
     N --> S[(Histórico: quem executou e quando)]
-    Q --> S
-    R --> T[Pais veem o status]
+    Q --> U[(Histórico de não execução: quem registrou, quando e por quê)]
+    R --> T[Pais veem o status e a justificativa quando houver]
     Q --> T
     H --> T
 ```
@@ -186,12 +187,11 @@ flowchart TD
     B --> C{Receita anexada?}
     C -- Não --> D[Bloqueia o envio: receita é obrigatória]
     D --> C
-    C -- Sim --> E[(Necessidade criada)]
-    E --> F[Cuidador chega ao horário previsto]
-    F --> G{Esse horário já foi executado?}
+    C -- Sim --> E[Segue para a definição de recorrência na seção 5]
+
+    F([Cuidador vai executar a medicação]) --> G{Esse horário já foi executado?}
     G -- Sim --> H[Bloqueia: cada horário só é executado uma vez]
-    G -- Não --> I[Cuidador marca como executada]
-    I --> J[(Histórico: quem e quando)]
+    G -- Não --> I[Cuidador prossegue e registra o resultado na seção 5]
 ```
 
 ## 7. Necessidade recorrente (RF17)
@@ -215,20 +215,20 @@ flowchart TD
 
 ## 8. Alerta de horário (RF20)
 
+O sistema reavalia a necessidade antes de cada aviso. A antecedência do primeiro aviso e a frequência de repetição ainda não foram definidas.
+
 ```mermaid
 flowchart TD
-    A([Necessidade pendente]) --> B{Criança em período de ausência?}
-    B -- Sim --> C[Sem alerta e sem pendência]
-    B -- Não --> D{Está perto do horário previsto?}
-    D -- Sim --> E[Avisa o cuidador: horário próximo]
-    D -- Não --> F{Passou do horário?}
-    F -- Sim --> G[Avisa o cuidador: necessidade atrasada]
-    F -- Não --> H[Aguarda]
-    H --> D
-    E --> I{Cuidador executou?}
-    G --> I
-    I -- Sim --> J[(Necessidade atendida)]
-    I -- Não --> G
+    A([Verificação de horário]) --> D{Qual é o status atual?}
+    D -- Atendida --> E([Encerrada: sem alerta])
+    D -- Não executada --> E
+    D -- Pendente --> B{Criança em período de ausência?}
+    B -- Sim --> C([Suspensa: sem alerta e sem pendência])
+    B -- Não --> F{Já passou do horário previsto?}
+    F -- Sim --> G[Avisa o cuidador do atraso]
+    F -- Não --> H{O horário está próximo?}
+    H -- Sim --> I[Avisa o cuidador da proximidade do horário]
+    H -- Não --> J([Sem aviso nesta verificação])
 ```
 
 ## 9. Ocorrência (RF21)
@@ -265,7 +265,8 @@ O atestado é opcional: a ausência é registrada com ou sem ele.
 | --- | --- |
 | RF01, RF02 | 2 (inclui aprovação de cadastro pelo coordenador) |
 | RF03, RF04 | 3 |
-| RF05, RF06 | 3 |
+| RF05 | 2 e 3 |
+| RF06 | 3 e 5 |
 | RF07 a RF10 | 4 |
 | RF11 | 4 |
 | RF12, RF13, RF14, RF15, RF18, RF19 | 5 |
@@ -273,4 +274,4 @@ O atestado é opcional: a ausência é registrada com ou sem ele.
 | RF17 | 7 |
 | RF20 | 8 |
 | RF21 | 9 |
-| RF22 | 10 |
+| RF22 | 5, 8 e 10 |
