@@ -1,0 +1,108 @@
+# SupaBaby: Requisitos Funcionais
+
+Sistema de gestão de creche para crianças de 0 a 3 anos (Berçário I, Berçário II e Maternal I).
+
+Este documento lista apenas os requisitos funcionais aprovados. Ele não descreve implementação, arquitetura nem requisitos não funcionais.
+
+## Perfis
+
+| Perfil | Descrição |
+| --- | --- |
+| Pais | Responsáveis pela criança. Cadastram as crianças, enviam necessidades e acompanham a rotina. |
+| Cuidador | Equipe que atende as crianças nas turmas. Executa as necessidades e registra a rotina. |
+| Coordenador | Gestão da creche. Cadastra cuidadores e turmas, enturma as crianças e acompanha todas as turmas. |
+
+## 1. Acesso e perfis
+
+**RF01 – Login**
+O sistema deve permitir que pais, cuidadores e coordenadores acessem o sistema com login próprio.
+
+**RF02 – Perfis de acesso**
+O sistema deve ter os perfis Pais, Cuidador e Coordenador, cada um com permissões diferentes.
+- Os pais acessam apenas os dados das próprias crianças.
+- O cuidador acessa apenas os dados das crianças das turmas às quais está atribuído.
+- O coordenador acessa os dados de todas as turmas.
+
+## 2. Cadastro
+
+**RF03 – Cadastro de crianças pelos pais**
+Os pais devem poder cadastrar as próprias crianças.
+
+**RF04 – Ficha de saúde da criança**
+Na ficha da criança, os pais devem poder registrar alergias, restrições alimentares, condições de saúde, tipo sanguíneo, plano de saúde e pediatra.
+
+**RF05 – Cadastro de cuidadores**
+O coordenador deve poder cadastrar cuidadores e atribuí-los a turmas.
+
+**RF06 – Cadastro de turmas e enturmação**
+O coordenador deve poder criar turmas por faixa etária (Berçário I, Berçário II, Maternal I) e enturmar as crianças.
+- O coordenador deve ser avisado a cada criança cadastrada pelos pais.
+- O coordenador deve ver a lista de crianças ainda sem turma.
+- Os pais só podem enviar necessidades depois que a criança estiver enturmada.
+
+## 3. Rotina diária (agenda digital)
+
+**RF07 – Registro de alimentação**
+Os cuidadores devem poder registrar a alimentação da criança:
+- o que foi oferecido;
+- quanto foi aceito (tudo, metade, recusou);
+- o horário;
+- a quantidade da mamadeira, em ml.
+
+**RF08 – Registro de sono**
+Os cuidadores devem poder registrar o sono da criança, com horário de início, horário de fim e qualidade.
+
+**RF09 – Registro de troca de fralda**
+Os cuidadores devem poder registrar cada troca de fralda, com horário e tipo (xixi ou cocô) e observação sobre a consistência.
+
+**RF10 – Registro de humor e atividades**
+Os cuidadores devem poder registrar o humor da criança e as atividades realizadas no dia.
+
+**RF11 – Linha do tempo para os pais**
+Os pais devem poder ver a linha do tempo do dia da criança, em tempo real ou como resumo no fim do dia, com todos os registros do dia:
+- a rotina (RF07 a RF10);
+- as necessidades e o status de cada uma (RF12 a RF18);
+- as ocorrências (RF21).
+
+## 4. Necessidades
+
+**RF12 – Envio de necessidades pelos pais**
+Os pais devem poder enviar necessidades das crianças para a creche.
+
+**RF13 – Execução de necessidades pelos cuidadores**
+Os cuidadores devem poder ver as necessidades das crianças das suas turmas e marcá-las como executadas.
+
+**RF14 – Acompanhamento pelos pais**
+Os pais devem poder ver o status de cada necessidade (pendente, atendida ou não executada) e, quando houver, a justificativa.
+
+**RF15 – Categoria, prioridade e horário**
+Cada necessidade deve ter categoria, prioridade e horário previsto.
+- Categorias: alimentação, leite materno, medicação, higiene, sono, outros.
+
+**RF16 – Necessidade de medicação**
+Uma necessidade da categoria "medicação" deve informar o nome do medicamento e a dose, com a receita anexada.
+- Cada horário previsto só pode ser executado uma vez.
+
+**RF17 – Necessidades recorrentes**
+Os pais devem poder criar necessidades recorrentes. Exemplo: "mamadeira às 10h, de segunda a sexta".
+- A recorrência pode ter data final, que é opcional.
+- Os pais podem pausar, editar ou cancelar a recorrência.
+
+**RF18 – Necessidade não executada**
+O cuidador deve poder marcar uma necessidade como "não executada". Nesse caso, a justificativa é obrigatória.
+
+**RF19 – Histórico de execução**
+O sistema deve guardar quem executou cada necessidade e quando, para fins de auditoria.
+
+**RF20 – Alerta de horário**
+O sistema deve avisar o cuidador quando uma necessidade estiver próxima do horário previsto ou atrasada.
+
+## 5. Saúde e ausências
+
+**RF21 – Registro de ocorrências**
+Os cuidadores devem poder registrar ocorrências (por exemplo: queda, febre, mordida).
+- Os pais da criança devem ser notificados no momento do registro.
+
+**RF22 – Aviso de ausência**
+Os pais devem poder informar a ausência da criança por doença, com o motivo e o anexo do atestado.
+- Durante o período da ausência, as necessidades da criança ficam suspensas e não geram alertas nem pendências.
