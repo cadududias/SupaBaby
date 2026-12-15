@@ -16,6 +16,10 @@ Este documento lista apenas os requisitos funcionais aprovados. Ele não descrev
 
 **RF01 – Login**
 O sistema deve permitir que pais, cuidadores e coordenadores acessem o sistema com login próprio.
+- A tela de login deve ter um botão para os pais pedirem cadastro.
+- O coordenador controla o acesso: os pais só entram depois que o coordenador aprova o cadastro.
+- O coordenador deve ser avisado a cada novo pedido de cadastro e pode aprovar ou recusar.
+- Quem tem cadastro pendente ou recusado não acessa o sistema e vê uma mensagem explicando a situação.
 
 **RF02 – Perfis de acesso**
 O sistema deve ter os perfis Pais, Cuidador e Coordenador, cada um com permissões diferentes.
@@ -33,6 +37,7 @@ Na ficha da criança, os pais devem poder registrar alergias, restrições alime
 
 **RF05 – Cadastro de cuidadores**
 O coordenador deve poder cadastrar cuidadores e atribuí-los a turmas.
+- O cuidador cadastrado pelo coordenador já nasce aprovado e passa a acessar o sistema.
 
 **RF06 – Cadastro de turmas e enturmação**
 O coordenador deve poder criar turmas por faixa etária (Berçário I, Berçário II, Maternal I) e enturmar as crianças.
