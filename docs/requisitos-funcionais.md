@@ -20,6 +20,7 @@ O sistema deve permitir que pais, cuidadores e coordenadores acessem o sistema c
 - O coordenador controla o acesso: os pais só entram depois que o coordenador aprova o cadastro.
 - O coordenador deve ser avisado a cada novo pedido de cadastro e pode aprovar ou recusar.
 - Quem tem cadastro pendente ou recusado não acessa o sistema e vê uma mensagem explicando a situação.
+- Os pais com cadastro recusado podem pedir cadastro de novo.
 
 **RF02 – Perfis de acesso**
 O sistema deve ter os perfis Pais, Cuidador e Coordenador, cada um com permissões diferentes.
@@ -36,7 +37,7 @@ Os pais devem poder cadastrar as próprias crianças.
 Na ficha da criança, os pais devem poder registrar alergias, restrições alimentares, condições de saúde, tipo sanguíneo, plano de saúde e pediatra.
 
 **RF05 – Cadastro de cuidadores**
-O coordenador deve poder cadastrar cuidadores e atribuí-los a turmas.
+O coordenador deve poder cadastrar cuidadores e atribuí-los a turmas já criadas (RF06).
 - O cadastro do cuidador é aprovado automaticamente e permite acesso imediato ao sistema. Até receber uma turma, o cuidador não tem acesso aos dados de nenhuma criança (RF02).
 
 **RF06 – Cadastro de turmas e enturmação**
@@ -75,7 +76,7 @@ Os pais devem poder ver a linha do tempo do dia da criança, em tempo real ou co
 Os pais devem poder enviar necessidades das crianças para a creche.
 
 **RF13 – Execução de necessidades pelos cuidadores**
-Os cuidadores devem poder ver as necessidades das crianças das suas turmas e marcá-las como executadas.
+Os cuidadores devem poder ver as necessidades das crianças das suas turmas e marcá-las como atendidas.
 
 **RF14 – Acompanhamento pelos pais**
 Os pais devem poder ver o status de cada necessidade (pendente, atendida ou não executada) e, quando houver, a justificativa.
@@ -114,3 +115,4 @@ Os cuidadores devem poder registrar ocorrências (por exemplo: queda, febre, mor
 **RF22 – Aviso de ausência**
 Os pais devem poder informar o motivo e o período da ausência da criança por doença. O anexo do atestado é opcional.
 - Durante o período da ausência, as necessidades da criança ficam suspensas e não geram alertas nem pendências.
+- Quando o período termina, as necessidades voltam a ficar pendentes.

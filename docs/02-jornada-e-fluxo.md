@@ -6,6 +6,7 @@ Fluxogramas em Mermaid, derivados de [requisitos-funcionais.md](requisitos-funci
 
 1. [Visão geral por perfil](#1-visão-geral-por-perfil)
 2. [Acesso e permissões](#2-acesso-e-permissões-rf01-rf02)
+    - [Aprovação de cadastro pelo coordenador](#aprovação-de-cadastro-pelo-coordenador)
 3. [Cadastro da criança e enturmação](#3-cadastro-da-criança-e-enturmação-rf03-rf04-rf05-rf06)
 4. [Rotina diária e linha do tempo](#4-rotina-diária-e-linha-do-tempo-rf07-a-rf11)
 5. [Ciclo de vida da necessidade](#5-ciclo-de-vida-da-necessidade-rf12-a-rf19)
@@ -29,8 +30,8 @@ flowchart LR
     end
     subgraph Coord["Coordenador"]
         C0[Aprova ou recusa cadastro dos pais]
-        C1[Cadastra cuidadores]
         C2[Cria turmas]
+        C1[Cadastra cuidadores e atribui às turmas]
         C3[Enturma crianças]
     end
     subgraph Cuid["Cuidador"]
@@ -42,7 +43,8 @@ flowchart LR
     P0 -->|pedido pendente| C0
     C0 -->|aprovado| P1
     P1 -->|aviso ao coordenador| C3
-    C1 --> C2 --> C3
+    C2 --> C1
+    C2 --> C3
     C3 -->|criança enturmada| P2
     P2 --> U2
     U2 --> P3
@@ -65,7 +67,7 @@ flowchart TD
     F --> C
     E -- Sim --> G{Cadastro aprovado?}
     G -- Não, aguardando --> H[Mensagem: cadastro aguardando aprovação do coordenador]
-    G -- Não, recusado --> H2[Mensagem: cadastro não aprovado]
+    G -- Não, recusado --> H2[Mensagem: cadastro não aprovado, pode pedir de novo]
     H --> C
     H2 --> C
     G -- Sim --> I{Qual o perfil?}
@@ -83,17 +85,17 @@ flowchart TD
 ```mermaid
 flowchart TD
     A([Coordenador logado]) --> B[Vê a lista de cadastros pendentes]
-    B --> C{Pais reconhecidos pela creche?}
-    C -- Sim --> D[Aprova]
-    C -- Não --> E[Recusa]
+    B --> C{Coordenador decide}
+    C -- Aprova --> D[Aprova]
+    C -- Recusa --> E[Recusa]
     D --> F[(Cadastro aprovado)]
     F --> G[Pais passam a conseguir entrar]
     E --> H[(Cadastro recusado)]
-    H --> I[Pais não acessam o sistema]
+    H --> I[Pais não acessam, mas podem pedir cadastro de novo pela tela de login]
 
     J([Coordenador cadastra cuidador]) --> K[(Cuidador aprovado ao ser criado)]
     K --> M[Cuidador já pode entrar no sistema]
-    K --> L[Coordenador atribui o cuidador às turmas]
+    K --> L[Coordenador atribui o cuidador a turmas já criadas]
     L --> N[Cuidador vê apenas as crianças dessas turmas]
 ```
 
@@ -159,17 +161,18 @@ flowchart TD
     G -->|A cada horário da regra| J
     J -- Sim --> K[Suspensa: sem alerta e sem pendência]
     J -- Não --> H[(Necessidade pendente)]
+    K -->|Período da ausência terminou| H
     H --> I[Cuidador vê a necessidade na sua turma]
     I --> L[Cuidador atende no horário e, para medicação, segue a seção 6]
     L --> M{Conseguiu executar?}
-    M -- Sim --> N[Marca como executada]
+    M -- Sim --> N[Marca como atendida]
     M -- Não --> O[Marca como não executada]
     O --> P{Justificativa preenchida?}
     P -- Não --> O1[Bloqueia: justificativa é obrigatória]
     O1 --> O
     P -- Sim --> Q[(Status: não executada, com justificativa)]
     N --> R[(Status: atendida)]
-    N --> S[(Histórico: quem executou e quando)]
+    N --> S[(Histórico: quem atendeu e quando)]
     Q --> U[(Histórico de não execução: quem registrou, quando e por quê)]
     R --> T[Pais veem o status e a justificativa quando houver]
     Q --> T
@@ -177,7 +180,7 @@ flowchart TD
 ```
 
 Categorias: alimentação, leite materno, medicação, higiene, sono e outros (RF15).
-Status visíveis aos pais: pendente, atendida e não executada (RF14).
+Status visíveis aos pais: pendente, atendida e não executada (RF14). O cuidador marca a necessidade como atendida ou não executada; não existe status "executada".
 
 ## 6. Necessidade de medicação (RF16)
 
@@ -189,8 +192,8 @@ flowchart TD
     D --> C
     C -- Sim --> E[Segue para a definição de recorrência na seção 5]
 
-    F([Cuidador vai executar a medicação]) --> G{Esse horário já foi executado?}
-    G -- Sim --> H[Bloqueia: cada horário só é executado uma vez]
+    F([Cuidador vai executar a medicação]) --> G{Esse horário já foi atendido?}
+    G -- Sim --> H[Bloqueia: cada horário só é atendido uma vez]
     G -- Não --> I[Cuidador prossegue e registra o resultado na seção 5]
 ```
 
