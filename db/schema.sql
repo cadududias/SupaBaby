@@ -277,7 +277,8 @@ create index notificacoes_destinatario on notificacoes (destinatario_id, criada_
 -- =====================================================================
 -- 2. Funções auxiliares
 --    security definer: leem as tabelas sem passar pelo RLS e evitam recursão nas políticas.
---    Todas exigem cadastro aprovado: pendente ou recusado não enxerga nada (RF01).
+--    Todas exigem cadastro aprovado (RF01), direto ou via posso_ver_crianca().
+--    Só authenticated pode executá-las (seção 6).
 -- =====================================================================
 
 create function meu_papel() returns text
@@ -312,16 +313,20 @@ language sql stable security definer set search_path = public as $$
   select sou_coordenador() or sou_responsavel(p_crianca) or cuido_da_crianca(p_crianca)
 $$;
 
+-- As duas abaixo só respondem para quem pode ver a criança (ou para o backend, sem auth.uid()).
 create function crianca_da_necessidade(p_necessidade bigint) returns bigint
 language sql stable security definer set search_path = public as $$
-  select crianca_id from necessidades where id = p_necessidade
+  select crianca_id from necessidades
+  where id = p_necessidade
+    and (auth.uid() is null or posso_ver_crianca(crianca_id))
 $$;
 
 -- RF22: a suspensão vale por horário. Um horário dentro de uma ausência fica suspenso
 -- para sempre, inclusive depois que a ausência termina.
 create function necessidade_suspensa(p_crianca bigint, p_momento timestamptz) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from ausencias
+  select (auth.uid() is null or posso_ver_crianca(p_crianca))
+     and exists (select 1 from ausencias
                  where crianca_id = p_crianca
                    and p_momento >= inicio
                    and p_momento <  fim)
@@ -348,6 +353,21 @@ begin
   return new;
 end $$;
 
+-- "Quando foi gravado" é sempre a hora do servidor para quem usa o app (auth.uid() presente).
+-- Uso: execute function tg_hora_do_servidor('registrado_em')
+create function tg_hora_do_servidor() returns trigger
+language plpgsql as $$
+declare
+  c text;
+begin
+  if auth.uid() is not null then
+    foreach c in array tg_argv loop
+      new := jsonb_populate_record(new, jsonb_build_object(c, now()));
+    end loop;
+  end if;
+  return new;
+end $$;
+
 create function tg_atualizada_em() returns trigger
 language plpgsql as $$
 begin
@@ -362,6 +382,16 @@ begin
   raise exception '% guarda histórico: não pode ser alterado nem apagado.', tg_table_name
     using errcode = '42501';
 end $$;
+
+create trigger alimentacoes_hora     before insert on alimentacoes     for each row execute function tg_hora_do_servidor('registrado_em');
+create trigger sonos_hora            before insert on sonos            for each row execute function tg_hora_do_servidor('registrado_em');
+create trigger trocas_fralda_hora    before insert on trocas_fralda    for each row execute function tg_hora_do_servidor('registrado_em');
+create trigger humor_atividades_hora before insert on humor_atividades for each row execute function tg_hora_do_servidor('registrado_em');
+create trigger fichas_saude_hora     before insert on fichas_saude     for each row execute function tg_hora_do_servidor('atualizada_em');
+create trigger recorrencias_hora     before insert on recorrencias     for each row execute function tg_hora_do_servidor('criada_em', 'atualizada_em');
+create trigger necessidades_hora     before insert on necessidades     for each row execute function tg_hora_do_servidor('criada_em');
+create trigger ausencias_hora        before insert on ausencias        for each row execute function tg_hora_do_servidor('registrada_em');
+create trigger ocorrencias_hora      before insert on ocorrencias      for each row execute function tg_hora_do_servidor('registrada_em');
 
 -- 3.1 Acesso (RF01, RF05)
 
@@ -486,6 +516,10 @@ create trigger humor_atividades_colunas_fixas before update on humor_atividades
 create function tg_exige_crianca_enturmada() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  -- Quem não é responsável pela criança recebe só o erro do RLS (não descobre se ela tem turma)
+  if auth.uid() is not null and not sou_responsavel(new.crianca_id) then
+    return new;
+  end if;
   if not exists (select 1 from criancas where id = new.crianca_id and turma_id is not null) then
     raise exception 'A criança ainda não tem turma. Aguarde o coordenador enturmar para enviar necessidades.'
       using errcode = '23514';
@@ -585,10 +619,8 @@ begin
     raise exception 'Esta necessidade já foi registrada como %.', v_n.status using errcode = '23505';
   end if;
 
-  if necessidade_suspensa(v_n.crianca_id, v_n.previsto_para) then
-    raise exception 'A criança está ausente neste horário: a necessidade está suspensa.' using errcode = '23514';
-  end if;
-
+  -- Necessidade suspensa não gera alerta nem pendência, mas pode ser registrada:
+  -- se a criança voltar antes do fim da ausência, o atendimento fica guardado (RF19).
   update necessidades set status = v_novo_status where id = new.necessidade_id;
   return null;
 end $$;
@@ -609,6 +641,14 @@ create trigger nao_execucoes_somente_insercao
   before update or delete on nao_execucoes
   for each row execute function tg_somente_insercao();
 
+create trigger atendimentos_sem_truncate
+  before truncate on atendimentos
+  for each statement execute function tg_somente_insercao();
+
+create trigger nao_execucoes_sem_truncate
+  before truncate on nao_execucoes
+  for each statement execute function tg_somente_insercao();
+
 -- 3.5 Recorrência (RF17)
 
 -- Gera as necessidades das recorrências ativas até p_ate (padrão: próximos 7 dias).
@@ -621,6 +661,12 @@ declare
   v_ate  date := coalesce(p_ate, v_hoje + 7);
   v_qtd  int;
 begin
+  -- Trava as regras lidas. Sem isso, pausar, editar ou cancelar a recorrência durante
+  -- a geração deixaria horários antigos pendentes (ou dose dupla de medicação).
+  perform 1 from recorrencias
+  where status = 'ativa' and (p_recorrencia is null or id = p_recorrencia)
+  for share;
+
   insert into necessidades (crianca_id, criada_por, recorrencia_id, categoria, prioridade, descricao,
                             medicamento, dose, receita_path, previsto_para)
   select r.crianca_id, r.criada_por, r.id, r.categoria, r.prioridade, r.descricao,
@@ -721,13 +767,21 @@ declare
   v_n necessidades;
 begin
   if new.tipo not in ('necessidade_proxima', 'necessidade_atrasada') then
-    return new;
+    return new;   -- avisos gerados pelos outros gatilhos; usuário direto é barrado pelo RLS
+  end if;
+
+  -- Alertas de horário só vêm do job do backend. Recusar antes de qualquer consulta
+  -- evita que o usuário use a resposta para descobrir o status da necessidade.
+  if auth.uid() is not null then
+    raise exception 'Alertas de horário são gerados pelo sistema.' using errcode = '42501';
   end if;
 
   select * into v_n from necessidades where id = new.necessidade_id;
 
+  -- Fluxo 8: sem alerta se o horário caiu numa ausência ou se a criança está ausente agora
   if v_n.status <> 'pendente'
      or necessidade_suspensa(v_n.crianca_id, v_n.previsto_para)
+     or necessidade_suspensa(v_n.crianca_id, now())
      or (new.tipo = 'necessidade_atrasada' and now() <= v_n.previsto_para)
      or (new.tipo = 'necessidade_proxima'  and now() >  v_n.previsto_para)
      or not exists (select 1
@@ -749,8 +803,9 @@ create trigger filtra_alerta
 -- 4. Funções chamadas pelo app (RPC)
 -- =====================================================================
 
--- RF01: botão "Cadastrar-se". Chamado logo depois do signUp do Supabase Auth.
--- Também serve para os pais recusados pedirem de novo.
+-- RF01: botão "Cadastrar-se". Precisa de sessão: com a confirmação de e-mail ligada, o signUp
+-- não devolve sessão, então o app chama esta função no primeiro login (nome e telefone
+-- guardados nos metadados do signUp). Também serve para os pais recusados pedirem de novo.
 create function pedir_cadastro(p_nome text, p_telefone text) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare
@@ -867,12 +922,19 @@ revoke all on all tables in schema public from anon;
 revoke update on notificacoes from authenticated;
 grant update (lida_em) on notificacoes to authenticated;
 
--- Gerador roda pelo agendador (pg_cron ou Edge Function), nunca pelo app
-revoke execute on function gerar_necessidades_recorrentes(date, bigint) from public, anon, authenticated;
-revoke execute on function pedir_cadastro(text, text) from public, anon;
-revoke execute on function decidir_pedido_cadastro(bigint, boolean) from public, anon;
-grant execute on function pedir_cadastro(text, text) to authenticated;
-grant execute on function decidir_pedido_cadastro(bigint, boolean) to authenticated;
+-- TRUNCATE pula os gatilhos por linha: só o dono do banco usa
+revoke truncate on all tables in schema public from anon, authenticated;
+
+-- Funções: ninguém executa por padrão (o Supabase expõe funções do public em /rpc).
+-- authenticated recebe só as usadas pelas políticas e as RPCs do app.
+-- O gerador roda pelo agendador (pg_cron ou Edge Function), nunca pelo app.
+-- Gatilhos não precisam de EXECUTE para disparar.
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function meu_papel(), sou_coordenador(), sou_responsavel(bigint), cuido_da_crianca(bigint),
+                          posso_ver_crianca(bigint), crianca_da_necessidade(bigint),
+                          necessidade_suspensa(bigint, timestamptz),
+                          pedir_cadastro(text, text), decidir_pedido_cadastro(bigint, boolean)
+  to authenticated;
 
 alter table usuarios           enable row level security;
 alter table pedidos_cadastro   enable row level security;
@@ -921,7 +983,10 @@ create policy "coordenador tira cuidador da turma" on cuidadores_turmas
 -- Crianças
 create policy "vê crianças que pode ver" on criancas
   for select to authenticated
-  using (posso_ver_crianca(id) or (cadastrada_por = auth.uid() and meu_papel() = 'pais'));
+  -- A segunda condição só vale na transação do cadastro (insert ... returning), antes de
+  -- o gatilho gravar o responsável. Depois, quem foi desvinculado deixa de ver a criança.
+  using (posso_ver_crianca(id)
+         or (cadastrada_por = auth.uid() and cadastrada_em = now() and meu_papel() = 'pais'));
 create policy "pais cadastram criança sem turma" on criancas
   for insert to authenticated
   with check (meu_papel() = 'pais' and cadastrada_por = auth.uid() and turma_id is null);
@@ -945,30 +1010,34 @@ create policy "pais criam a ficha" on fichas_saude
 create policy "pais alteram a ficha" on fichas_saude
   for update to authenticated using (sou_responsavel(crianca_id)) with check (sou_responsavel(crianca_id));
 
--- Rotina: cuidador da turma registra e corrige; pais e coordenador leem
+-- Rotina: cuidador da turma registra e corrige o que ele mesmo registrou; pais e coordenador leem
 create policy "vê rotina" on alimentacoes for select to authenticated using (posso_ver_crianca(crianca_id));
 create policy "cuidador registra" on alimentacoes for insert to authenticated
   with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
-create policy "cuidador corrige" on alimentacoes for update to authenticated
-  using (cuido_da_crianca(crianca_id)) with check (cuido_da_crianca(crianca_id));
+create policy "cuidador corrige o próprio registro" on alimentacoes for update to authenticated
+  using (cuido_da_crianca(crianca_id) and registrado_por = auth.uid())
+  with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
 
 create policy "vê rotina" on sonos for select to authenticated using (posso_ver_crianca(crianca_id));
 create policy "cuidador registra" on sonos for insert to authenticated
   with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
-create policy "cuidador corrige" on sonos for update to authenticated
-  using (cuido_da_crianca(crianca_id)) with check (cuido_da_crianca(crianca_id));
+create policy "cuidador corrige o próprio registro" on sonos for update to authenticated
+  using (cuido_da_crianca(crianca_id) and registrado_por = auth.uid())
+  with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
 
 create policy "vê rotina" on trocas_fralda for select to authenticated using (posso_ver_crianca(crianca_id));
 create policy "cuidador registra" on trocas_fralda for insert to authenticated
   with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
-create policy "cuidador corrige" on trocas_fralda for update to authenticated
-  using (cuido_da_crianca(crianca_id)) with check (cuido_da_crianca(crianca_id));
+create policy "cuidador corrige o próprio registro" on trocas_fralda for update to authenticated
+  using (cuido_da_crianca(crianca_id) and registrado_por = auth.uid())
+  with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
 
 create policy "vê rotina" on humor_atividades for select to authenticated using (posso_ver_crianca(crianca_id));
 create policy "cuidador registra" on humor_atividades for insert to authenticated
   with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
-create policy "cuidador corrige" on humor_atividades for update to authenticated
-  using (cuido_da_crianca(crianca_id)) with check (cuido_da_crianca(crianca_id));
+create policy "cuidador corrige o próprio registro" on humor_atividades for update to authenticated
+  using (cuido_da_crianca(crianca_id) and registrado_por = auth.uid())
+  with check (cuido_da_crianca(crianca_id) and registrado_por = auth.uid());
 
 -- Necessidades e recorrências: pais criam; cuidador só registra atendimento ou não execução
 create policy "vê recorrências" on recorrencias

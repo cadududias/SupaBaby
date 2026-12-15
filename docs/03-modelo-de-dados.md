@@ -22,6 +22,7 @@ Convenções:
 - Todo horário é `timestamptz`. O fuso da creche é `America/Sao_Paulo` e só é usado para calcular o dia e a hora local.
 - Valores fixos usam `text` com `check` em vez de `enum`, para facilitar a mudança.
 - Registros de auditoria só recebem inserção (RF19).
+- Colunas de "quando foi gravado" (`registrado_em`, `criada_em`...) recebem a hora do servidor quando quem grava é um usuário do app.
 
 ## 1. Diagrama
 
@@ -32,7 +33,7 @@ erDiagram
     turmas ||--o{ cuidadores_turmas : "tem cuidadores"
     turmas |o--o{ criancas : "enturma"
     usuarios ||--o{ responsaveis : "é pai ou mãe de"
-    criancas ||--|{ responsaveis : "tem"
+    criancas ||--o{ responsaveis : "tem"
     criancas ||--o| fichas_saude : "tem"
     criancas ||--o{ alimentacoes : ""
     criancas ||--o{ sonos : ""
@@ -356,7 +357,7 @@ Cada linha é um horário. Uma recorrência gera uma linha por dia e horário.
 | categoria, prioridade, descricao | text | Como em `recorrencias` (RF15) |
 | medicamento, dose, receita_path | text | Obrigatórios quando a categoria é `medicacao` (RF16) |
 | previsto_para | timestamptz | Horário previsto |
-| status | text | `pendente`, `atendida` ou `nao_executada`. Depois de sair de `pendente`, não muda mais. |
+| status | text | `pendente`, `atendida` ou `nao_executada`. Depois de sair de `pendente`, não muda mais. Uma necessidade suspensa continua `pendente` no banco e ainda pode ser atendida, caso a criança volte antes. |
 | criada_em | timestamptz | Quando foi criada |
 
 ### atendimentos (RF13, RF19)
@@ -365,7 +366,7 @@ Cada linha é um horário. Uma recorrência gera uma linha por dia e horário.
 | --- | --- | --- |
 | necessidade_id | bigint | Necessidade atendida (no máximo um atendimento por necessidade) |
 | atendida_por | uuid | Cuidador que atendeu |
-| atendida_em | timestamptz | Quando atendeu. O banco grava a hora do servidor. |
+| atendida_em | timestamptz | Quando atendeu. Para usuários do app, o banco grava a hora do servidor. |
 
 ### nao_execucoes (RF18, RF19)
 
@@ -373,7 +374,7 @@ Cada linha é um horário. Uma recorrência gera uma linha por dia e horário.
 | --- | --- | --- |
 | necessidade_id | bigint | Necessidade não executada (no máximo um registro por necessidade) |
 | registrada_por | uuid | Cuidador que registrou a não execução |
-| registrada_em | timestamptz | Quando registrou. O banco grava a hora do servidor. |
+| registrada_em | timestamptz | Quando registrou. Para usuários do app, o banco grava a hora do servidor. |
 | justificativa | text | Por que não foi executada. Obrigatória. |
 
 ### ausencias (RF22)
@@ -430,9 +431,11 @@ O banco grava três status. A situação `suspensa` é calculada a partir das au
 stateDiagram-v2
     [*] --> pendente: pais enviam ou a recorrência gera
     pendente --> suspensa: o horário cai dentro de uma ausência
+    suspensa --> atendida: a criança voltou antes e o cuidador registrou
+    suspensa --> nao_executada: a criança voltou antes e o cuidador registrou
     pendente --> atendida: cuidador insere em atendimentos
     pendente --> nao_executada: cuidador insere em nao_execucoes com justificativa
-    suspensa --> [*]: não gera alerta nem pendência, e não volta a pendente
+    suspensa --> [*]: não gera alerta nem pendência e não volta a pendente
     atendida --> [*]
     nao_executada --> [*]
 ```
@@ -443,13 +446,17 @@ Por que calcular em vez de gravar: a suspensão vale por horário (RF22). Uma ne
 - continua valendo depois que a ausência termina (o horário caiu dentro dela);
 - não precisa de um job para sincronizar o status.
 
+Uma necessidade suspensa não gera alerta nem aparece como pendência. Mesmo assim, o cuidador ainda pode registrá-la: se a criança voltar antes do fim da ausência, o atendimento fica guardado (RF19).
+
+Além do horário previsto, o alerta também confere se a criança está ausente **agora** (fluxograma 8). Uma necessidade pendente de antes do início da ausência não gera alerta enquanto a criança estiver em casa.
+
 ## 4. O que o banco garante e o que fica com o código
 
 | Regra | Onde fica | Por quê |
 | --- | --- | --- |
-| RF02: cada perfil vê só o que pode | Banco: RLS com `posso_ver_crianca()`, `sou_responsavel()` e `cuido_da_crianca()` | Vale mesmo se o app ou a API tiver bug |
+| RF02: cada perfil vê só o que pode | Banco: RLS com `posso_ver_crianca()`, `sou_responsavel()` e `cuido_da_crianca()`. Só `authenticated` executa funções; `anon` não executa nenhuma. | Vale mesmo se o app ou a API tiver bug |
 | RF01: pendente e recusado não acessam | Banco: as funções de permissão exigem `status_cadastro = 'aprovado'`. Código: no login, lê `usuarios.status_cadastro` e mostra a mensagem | O banco bloqueia; o código explica a situação |
-| RF01: pedir cadastro, aprovar e recusar | Banco: funções `pedir_cadastro()` e `decidir_pedido_cadastro()` | O status e o histórico do pedido mudam juntos, numa transação. Ninguém se aprova sozinho. |
+| RF01: pedir cadastro, aprovar e recusar | Banco: funções `pedir_cadastro()` e `decidir_pedido_cadastro()`. Código: com a confirmação de e-mail ligada, chamar `pedir_cadastro()` no primeiro login, porque o signUp não devolve sessão. | O status e o histórico do pedido mudam juntos, numa transação. Ninguém se aprova sozinho. |
 | RF01, RF06, RF21: aviso gerado na hora | Banco: gatilhos gravam em `notificacoes` na mesma transação do registro | Não existe registro sem aviso |
 | Entrega do aviso (tela, push) | Código: Supabase Realtime em `notificacoes` e envio de push | Depende do canal e do aparelho |
 | RF05: cadastro do cuidador | Código: Edge Function com `service_role` cria o login (Admin API) e grava em `usuarios`. Banco: `check` garante cuidador sempre aprovado; gatilho só deixa cuidador em `cuidadores_turmas` | Criar login exige chave de serviço, que não pode ficar no navegador |
@@ -457,12 +464,12 @@ Por que calcular em vez de gravar: a suspensão vale por horário (RF22). Uma ne
 | RF06: necessidade só com criança enturmada | Banco: gatilho em `necessidades` e `recorrencias`. Código: esconde o botão e explica | Defesa dupla. O código dá a mensagem amigável. |
 | RF07 a RF10, RF15: valores válidos | Banco: `check`. Código: formulários com as opções | Defesa dupla |
 | RF16: medicação com nome, dose e receita | Banco: `check`. Código: envia a receita ao Storage antes de gravar | O banco não aceita medicação sem receita |
-| RF16: cada horário executado uma vez | Banco: chave primária em `atendimentos` e `nao_execucoes`, trava `for update` na necessidade e índice único de medicação por horário | Só o banco resolve dois cuidadores clicando ao mesmo tempo |
-| RF17: gerar necessidades da recorrência | Banco: `gerar_necessidades_recorrentes()`, que não duplica, e gatilhos que regeneram ao pausar, editar ou cancelar. Código: agendar a função 1 vez por dia (pg_cron ou Edge Function agendada) | A regra de datas fica num lugar só; o agendamento é configuração |
+| RF16: cada horário executado uma vez | Banco: chave primária em `atendimentos` e `nao_execucoes` e trava `for update` na necessidade. Para não haver duas necessidades do mesmo remédio no mesmo horário, há um índice único de medicação. | Só o banco resolve dois cuidadores clicando ao mesmo tempo |
+| RF17: gerar necessidades da recorrência | Banco: `gerar_necessidades_recorrentes()`, que não duplica e trava as regras que lê, e gatilhos que regeneram ao pausar, editar ou cancelar. Código: agendar a função 1 vez por dia (pg_cron ou Edge Function agendada) | A regra de datas fica num lugar só. A trava evita horários antigos ou dose dupla se os pais editarem durante a geração. |
 | RF18: justificativa obrigatória | Banco: `check` em `nao_execucoes` | Não existe não execução sem justificativa |
-| RF19: histórico de execução | Banco: `atendimentos` e `nao_execucoes` só aceitam inserção, com hora do servidor, e o status só muda junto com eles | Auditoria que ninguém altera, nem o backend |
+| RF19: histórico de execução | Banco: `atendimentos` e `nao_execucoes` só aceitam inserção (UPDATE, DELETE e TRUNCATE bloqueados), com hora do servidor para usuários do app, e o status só muda junto com eles | Auditoria que nenhum usuário altera. O backend com chave de serviço pode gravar com outro horário (como faz o `dados.sql`) e é tratado como confiável. |
 | RF20: quando avisar (antecedência, repetição) | Código: job que consulta `necessidades_situacao` e grava os alertas | Regra ainda não definida e fácil de mudar |
-| RF20: alerta que não vale mais | Banco: gatilho descarta o alerta se a necessidade não está pendente, está suspensa, se o atraso é antes do horário ou se o cuidador não é da turma | O status pode mudar entre a consulta do job e a gravação |
+| RF20: alerta que não vale mais | Banco: gatilho descarta o alerta se a necessidade não está pendente, se está suspensa, se a criança está ausente agora, se o atraso é antes do horário ou se o cuidador não é da turma | O status pode mudar entre a consulta do job e a gravação |
 | RF22: suspensão por ausência | Banco: `necessidade_suspensa()` e a visão `necessidades_situacao` | Calculada, sem job; vale também para necessidades já pendentes |
 | RF11: linha do tempo | Banco: visão `linha_do_tempo`. Código: tela em tempo real (Realtime) e resumo no fim do dia (job) | A visão junta tudo com o mesmo RLS; o horário do resumo é configuração |
 | Arquivos (receita, atestado) | Código: upload no Storage. Configuração: bucket e políticas do Storage (fora do `schema.sql`) | O banco guarda só o caminho |
@@ -500,8 +507,12 @@ Estes pontos não estão nos requisitos. O modelo usa a opção indicada, que pr
 3. **Segundo responsável:** não há RF para o outro pai ou mãe se vincular à criança. Hoje só o coordenador vincula.
 4. **Situação `suspensa` na tela dos pais:** o RF14 lista só pendente, atendida e não executada.
 5. **Antecedência e repetição do alerta (RF20):** já estava em aberto nos fluxogramas.
-6. **Horizonte da recorrência:** a função gera os próximos 7 dias.
-7. **Ausência não é editada nem cancelada:** os requisitos não preveem isso. Hoje uma ausência registrada não pode mudar.
+6. **Horizonte da recorrência:** a função gera de hoje até 7 dias à frente. Se duas recorrências tiverem o mesmo remédio no mesmo horário, a segunda pula esse horário sem avisar.
+7. **Ausência não é editada nem cancelada:** os requisitos não preveem isso. Hoje uma ausência registrada não pode mudar, nem pelo backend. Se a criança voltar antes, o cuidador ainda registra as necessidades, mas a ausência continua no histórico com o período original. Falta decidir quem encerra a ausência antes (pais ou coordenador).
 8. **Faixa etária x idade:** o banco não confere se a idade da criança combina com a faixa da turma.
 9. **Troca de turma com necessidades pendentes:** o novo cuidador passa a vê-las. Não há regra além disso.
 10. **Bucket e políticas do Storage** para receita e atestado ainda não estão no `schema.sql`.
+11. **Correção de rotina:** os RFs não falam em corrigir registros. Hoje cada cuidador corrige só o que ele mesmo registrou (ex.: fechar o próprio registro de sono).
+12. **Atendimento antecipado:** o cuidador pode marcar como atendida uma necessidade de um horário futuro.
+13. **Cancelar necessidade avulsa:** os pais ainda não podem.
+14. **Dois papéis e desligamento:** uma funcionária que também é mãe precisaria de dois logins. Não há como desativar um cuidador que saiu, além de tirá-lo das turmas.

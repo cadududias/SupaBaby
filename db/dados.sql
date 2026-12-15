@@ -15,6 +15,7 @@
 --   bruno@supababy.test         Bruno Alves       pais, cadastro recusado
 --
 -- Os horários são relativos ao dia em que o script roda, no fuso America/Sao_Paulo.
+-- Rode depois das 11h para a rotina de hoje não ficar no futuro.
 
 do $$
 declare
@@ -116,7 +117,7 @@ select (now() at time zone 'America/Sao_Paulo')::date as dia;
 -- 5. Rotina de hoje da Alice, registrada pela Ana (RF07 a RF10)
 insert into alimentacoes (crianca_id, registrado_por, horario, oferecido, aceitacao, mamadeira_ml)
 select c.id, u.id, (h.dia + time '08:30') at time zone 'America/Sao_Paulo',
-       'Mamadeira de fórmula sem lactose', 'tudo', 180
+       'Mamadeira de fórmula extensamente hidrolisada (APLV)', 'tudo', 180
 from criancas c, usuarios u, hoje h
 where c.nome = 'Alice Lima' and u.nome = 'Ana Souza';
 
@@ -151,7 +152,7 @@ where c.nome = 'Alice Lima' and u.nome = 'Ana Souza';
 -- Recorrência da Alice: mamadeira às 10h, de segunda a sexta, sem data final (RF17).
 -- Ao ser criada, já gera os horários dos próximos 7 dias.
 insert into recorrencias (crianca_id, criada_por, categoria, prioridade, descricao, horarios, dias_semana, data_inicio)
-select c.id, u.id, 'alimentacao', 'normal', 'Mamadeira de fórmula sem lactose, 180 ml',
+select c.id, u.id, 'alimentacao', 'normal', 'Mamadeira de fórmula extensamente hidrolisada (APLV), 180 ml',
        array[time '10:00'], array[1, 2, 3, 4, 5]::smallint[], h.dia
 from criancas c, usuarios u, hoje h
 where c.nome = 'Alice Lima' and u.nome = 'Joana Lima';
