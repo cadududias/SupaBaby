@@ -245,17 +245,19 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([Pais avisam a ausência]) --> B[Informam motivo: doença]
-    B --> C{Atestado anexado?}
-    C -- Não --> D[Bloqueia: atestado é obrigatório]
-    D --> C
-    C -- Sim --> E[(Ausência registrada com período)]
+    A([Pais avisam a ausência]) --> B[Informam o motivo: doença e o período]
+    B --> C{Querem anexar atestado?}
+    C -- Sim --> D[Anexam o atestado]
+    C -- Não --> E
+    D --> E[(Ausência registrada com período)]
     E --> F[Necessidades da criança suspensas durante o período]
     F --> G[Sem alertas e sem pendências para o cuidador]
     E --> H{Período terminou?}
     H -- Sim --> I[Necessidades voltam a valer]
     H -- Não --> F
 ```
+
+O atestado é opcional: a ausência é registrada com ou sem ele.
 
 ## 11. Matriz de cobertura
 
