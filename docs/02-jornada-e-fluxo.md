@@ -157,11 +157,11 @@ flowchart TD
     D -- Não --> F
     E --> F{É recorrente?}
     F -- Sim --> G[Fluxo de recorrência - seção 7]
-    F -- Não --> J{Criança em período de ausência?}
+    F -- Não --> J{O horário previsto cai dentro de uma ausência?}
     G -->|A cada horário da regra| J
-    J -- Sim --> K[Suspensa: sem alerta e sem pendência]
+    J -- Sim --> K[(Suspensa: sem alerta e sem pendência)]
     J -- Não --> H[(Necessidade pendente)]
-    K -->|Período da ausência terminou| H
+    H -->|Ausência registrada depois, cobrindo o horário| K
     H --> I[Cuidador vê a necessidade na sua turma]
     I --> L[Cuidador atende no horário e, para medicação, segue a seção 6]
     L --> M{Conseguiu executar?}
@@ -180,6 +180,8 @@ flowchart TD
 ```
 
 Categorias: alimentação, leite materno, medicação, higiene, sono e outros (RF15).
+A suspensão vale por horário. Uma necessidade com horário dentro da ausência fica suspensa e não volta a pendente quando a ausência termina, então não gera alerta de atraso. Se a ausência for registrada depois, as necessidades já pendentes com horário dentro do período também ficam suspensas. Os horários depois do fim da ausência seguem o fluxo normal.
+
 Status visíveis aos pais: pendente, atendida e não executada (RF14). O cuidador marca a necessidade como atendida ou não executada; não existe status "executada".
 
 ## 6. Necessidade de medicação (RF16)
@@ -253,11 +255,12 @@ flowchart TD
     C -- Sim --> D[Anexam o atestado]
     C -- Não --> E
     D --> E[(Ausência registrada com período)]
-    E --> F[Necessidades da criança suspensas durante o período]
+    E --> F[Necessidades com horário dentro do período ficam suspensas, inclusive as que já estavam pendentes]
     F --> G[Sem alertas e sem pendências para o cuidador]
     E --> H{Período terminou?}
-    H -- Sim --> I[Necessidades voltam a valer]
+    H -- Sim --> I[Necessidades com horário depois do fim seguem normalmente]
     H -- Não --> F
+    I --> J[Horários que caíram na ausência continuam suspensos e não geram atraso]
 ```
 
 O atestado é opcional: a ausência é registrada com ou sem ele.

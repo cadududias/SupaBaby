@@ -114,5 +114,5 @@ Os cuidadores devem poder registrar ocorrências (por exemplo: queda, febre, mor
 
 **RF22 – Aviso de ausência**
 Os pais devem poder informar o motivo e o período da ausência da criança por doença. O anexo do atestado é opcional.
-- Durante o período da ausência, as necessidades da criança ficam suspensas e não geram alertas nem pendências.
-- Quando o período termina, as necessidades voltam a ficar pendentes.
+- As necessidades com horário dentro do período da ausência ficam suspensas e não geram alertas nem pendências, inclusive as que já estavam pendentes quando a ausência foi registrada.
+- Quando o período termina, só as necessidades com horário depois do fim seguem normalmente. As que caíram dentro da ausência continuam suspensas e não geram alerta de atraso.
