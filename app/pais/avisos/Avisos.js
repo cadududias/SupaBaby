@@ -1,6 +1,7 @@
 "use client";
 
 import { useAvisos } from "@/components/acesso/avisos";
+import { atualizarContadores } from "@/components/acesso/contadores";
 import { useState } from "react";
 import { agora, listarCriancas, listarNotificacoes, marcarNotificacaoLida } from "@/lib/exemplos/api";
 import { diaSP } from "@/lib/exemplos/tempo";
@@ -27,6 +28,7 @@ export default function Avisos() {
     setErroLeitura(null);
     try {
       const { lida_em } = await marcarNotificacaoLida(id);
+      atualizarContadores();
       setTimeout(() => document.getElementById(`aviso-${id}`)?.focus(), 0);
       definir((d) => ({ ...d, avisos: d.avisos.map((a) => (a.id === id ? { ...a, lida_em } : a)) }));
     } catch (err) {

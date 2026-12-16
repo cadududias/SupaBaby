@@ -13,11 +13,13 @@ import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
 import { erroApi } from "@/lib/exemplos/erro";
-import CartaoRecorrencia, { AVISO_HORARIOS_IGNORADOS } from "@/components/pais/CartaoRecorrencia";
+import CartaoRecorrencia from "@/components/pais/CartaoRecorrencia";
+import { avisoRecorrencia } from "@/components/pais/recorrencia";
 import FormAusencia from "@/components/pais/FormAusencia";
 import FormNecessidade from "@/components/pais/FormNecessidade";
 import NecessidadeLinha from "@/components/pais/NecessidadeLinha";
 import SeletorCrianca from "@/components/pais/SeletorCrianca";
+import { criancaSelecionada } from "@/components/pais/selecao";
 import useCarga from "@/components/pais/useCarga";
 import { diaHoraTexto, instanteCompleto } from "@/components/pais/calendario";
 import { diaPorExtenso, primeiroNome } from "@/components/pais/formatar";
@@ -34,8 +36,11 @@ const textoSuspensasDepois = (n) =>
   n == null ? "" : n === 0 ? " Nenhuma necessidade pendente caiu neste período." : n === 1 ? " 1 necessidade ficou suspensa." : ` ${n} necessidades ficaram suspensas.`;
 
 export default function Necessidades() {
-  const params = useSearchParams();
-  const pedida = Number(params.get("crianca")) || null;
+  const pedida = useSearchParams().get("crianca");
+  return <NecessidadesDaCrianca key={pedida} pedida={pedida} />;
+}
+
+function NecessidadesDaCrianca({ pedida }) {
   const [escolhida, setEscolhida] = useState(pedida);
   const [aba, setAba] = useState("dia");
   const [dia, setDia] = useState(null); // null = hoje
@@ -52,7 +57,7 @@ export default function Necessidades() {
 
   const criancas = useCarga(() => listarCriancas(), "criancas");
   const lista = criancas.dados;
-  const crianca = lista?.find((c) => c.id === escolhida) ?? lista?.[0] ?? null;
+  const crianca = criancaSelecionada(lista, escolhida);
   const id = crianca?.id;
   const idAtual = useRef(null);
   idAtual.current = id ?? null;
@@ -108,21 +113,12 @@ export default function Necessidades() {
       recorrencias.definir((atual) => [...(atual ?? []).filter((s) => s.id !== resultado.id), resultado]);
       recorrencias.recarregar({ silencioso: true });
       necessidades.recarregar({ silencioso: true });
-      const ignorados = resultado.horarios_ignorados ?? [];
-      setAviso({
-        mensagem: ignorados.length > 0 ? `Repetição criada. ${AVISO_HORARIOS_IGNORADOS}` : "Repetição criada. Ela gera as necessidades dos próximos dias.",
-        ignorados,
-      });
+      setAviso(avisoRecorrencia(resultado, "criada"));
     } else {
       setAba("repeticoes");
       recorrencias.definir((atual) => (atual ?? []).map((s) => (s.id === resultado.id ? resultado : s)));
       necessidades.recarregar({ silencioso: true });
-      setAviso({
-        mensagem: resultado.status === "pausada"
-          ? "Repetição atualizada. Ela segue pausada: nada novo é criado até você retomar."
-          : "Repetição atualizada. As necessidades futuras foram refeitas com a regra nova.",
-        ignorados: resultado.horarios_ignorados ?? [],
-      });
+      setAviso(avisoRecorrencia(resultado, "atualizada"));
     }
   }
 
@@ -142,12 +138,7 @@ export default function Necessidades() {
       if (deOutraCrianca(nova)) return;
       recorrencias.definir((atual) => (atual ?? []).map((s) => (s.id === nova.id ? nova : s)));
       necessidades.recarregar({ silencioso: true });
-      setAviso({
-        mensagem:
-          status === "pausada" ? "Repetição pausada. Nenhuma necessidade nova é criada até você retomar."
-          : status === "ativa" ? "Repetição retomada. As próximas necessidades foram criadas."
-          : "Repetição cancelada. As necessidades futuras dela foram removidas e o histórico ficou.",
-      });
+      setAviso(avisoRecorrencia(nova, status === "ativa" ? "retomada" : status));
     } finally {
       setOcupado(false);
     }
@@ -174,10 +165,11 @@ export default function Necessidades() {
         </Cartao>
       )}
 
-      {lista && lista.length > 0 && crianca && (
+      {lista?.length > 0 && (
+        <SeletorCrianca criancas={lista} selecionada={crianca?.id} aoEscolher={escolherCrianca} />
+      )}
+      {crianca && (
         <>
-          <SeletorCrianca criancas={lista} selecionada={crianca.id} aoEscolher={escolherCrianca} />
-
           {semTurma && <MensagemErro id="motivo-sem-turma" tipo="aviso" mensagem={MOTIVO_SEM_TURMA} />}
 
           <div className="sb-controles">

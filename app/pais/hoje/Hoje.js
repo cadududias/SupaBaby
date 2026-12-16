@@ -12,6 +12,8 @@ import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
 import EventoCartao from "@/components/pais/EventoCartao";
 import SeletorCrianca from "@/components/pais/SeletorCrianca";
+import { criancaSelecionada } from "@/components/pais/selecao";
+import { validarData } from "@/lib/api/tempo";
 import useCarga from "@/components/pais/useCarga";
 import { TIPOS, chaveEvento, lerOcorrencia } from "@/components/pais/eventos";
 import { diaPorExtenso, primeiroNome } from "@/components/pais/formatar";
@@ -28,17 +30,19 @@ async function carregarAgenda(id, dia) {
 
 export default function Hoje() {
   const params = useSearchParams();
-  const pedida = Number(params.get("crianca")) || null;
-  const dataPedida = /^\d{4}-\d{2}-\d{2}$/.test(params.get("data") ?? "") ? params.get("data") : null;
+  return <Agenda key={params.toString()} pedida={params.get("crianca")} dataPedida={params.get("data")} />;
+}
+
+function Agenda({ pedida, dataPedida }) {
   const [escolhida, setEscolhida] = useState(pedida);
-  const [dia, setDia] = useState(dataPedida); // null = hoje
+  const [dia, setDia] = useState(() => validarData(dataPedida) ? dataPedida : null);
   const [modo, setModo] = useState("vivo");
   const hoje = diaSP(agora());
   const diaAtual = dia ?? hoje;
 
   const criancas = useCarga(() => listarCriancas(), "criancas");
   const lista = criancas.dados;
-  const crianca = lista?.find((c) => c.id === escolhida) ?? lista?.[0] ?? null;
+  const crianca = criancaSelecionada(lista, escolhida);
 
   const agenda = useCarga(
     () => (crianca ? carregarAgenda(crianca.id, diaAtual) : Promise.resolve(null)),
@@ -93,9 +97,11 @@ export default function Hoje() {
         </Cartao>
       )}
 
-      {lista && lista.length > 0 && crianca && (
+      {lista?.length > 0 && (
+        <SeletorCrianca criancas={lista} selecionada={crianca?.id} aoEscolher={setEscolhida} />
+      )}
+      {crianca && (
         <>
-          <SeletorCrianca criancas={lista} selecionada={crianca.id} aoEscolher={setEscolhida} />
           {crianca.turma_id == null && (
             <MensagemErro tipo="aviso" mensagem={`${primeiroNome(crianca.nome)} está aguardando turma. A coordenação vai enturmar em breve.`} />
           )}

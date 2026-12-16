@@ -193,6 +193,9 @@ img, svg { display: block; max-width: 100%; }
 .sb-cabecalho__marca img { height: 30px; width: auto; }
 .sb-cabecalho__acoes { display: flex; align-items: center; gap: 8px; }
 .sb-cabecalho .sb-botao--discreto { min-height: var(--sb-toque); padding-block: 6px; }
+.sb-cabecalho:has(.sb-aviso-global:not(:empty)) { flex-wrap: wrap; }
+.sb-aviso-global { order: 1; flex: 0 0 100%; }
+.sb-aviso-global:empty { display: none; }
 
 /* ---------- 5. Botão adesivo ---------- */
 .sb-botao {

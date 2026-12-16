@@ -8,6 +8,7 @@ import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import MensagemErro from "@/components/ui/MensagemErro";
 import SeletorCrianca from "@/components/pais/SeletorCrianca";
+import { criancaSelecionada } from "@/components/pais/selecao";
 import useCarga from "@/components/pais/useCarga";
 import { FormAlimentacao, FormFralda, FormHumor, FormOcorrencia, FormSono } from "@/components/cuidador/Formularios";
 
@@ -20,13 +21,17 @@ const TIPOS = [
 ];
 
 export default function Registrar() {
-  const params = useSearchParams();
-  const [escolhida, setEscolhida] = useState(Number(params.get("crianca")) || null);
+  const pedida = useSearchParams().get("crianca");
+  return <Registro key={pedida} pedida={pedida} />;
+}
+
+function Registro({ pedida }) {
+  const [escolhida, setEscolhida] = useState(pedida);
   const [tipo, setTipo] = useState("alimentacao");
   const [ocupado, setOcupado] = useState(false);
   const criancas = useCarga(() => listarCriancas(), "criancas-registrar");
   const lista = criancas.dados;
-  const crianca = lista?.find((c) => c.id === escolhida) ?? lista?.[0] ?? null;
+  const crianca = criancaSelecionada(lista, escolhida);
   const atual = TIPOS.find((t) => t.valor === tipo);
 
   return (
@@ -43,6 +48,9 @@ export default function Registrar() {
         </Cartao>
       )}
 
+      {lista?.length > 0 && !crianca && (
+        <SeletorCrianca criancas={lista} selecionada={null} aoEscolher={setEscolhida} />
+      )}
       {crianca && (
         <>
           {/* Enquanto um registro viaja, trocar de criança ou de tipo desmontaria o formulário e esconderia a confirmação. */}

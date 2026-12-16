@@ -39,14 +39,19 @@ export default function CriancasSemTurma() {
       await enturmarCrianca(crianca.id, { turma_id: Number(turmaId) });
       const turma = dados.turmas.find((t) => t.id === Number(turmaId));
       definir((d) => ({ ...d, criancas: d.criancas.filter((c) => c.id !== crianca.id) }));
+      // Invalida a leitura anterior ao PATCH e inclui cadastros recebidos durante a gravação.
+      recarregar({ silencioso: true });
       setResultado(`${crianca.nome} entrou na turma ${turma?.nome ?? ""}.`.replace("  "," "));
       atualizarContadores();
       setTimeout(() => titulo.current?.focus(), 0);
     } catch (err) {
-      setErroAcao({ id: crianca.id, erro: err });
       if (err?.codigo === "NAO_ENCONTRADO") {
+        setResultado(`${crianca.nome} já tem turma ou está indisponível. Nenhuma alteração foi feita.`);
+        definir((d) => ({ ...d, criancas: d.criancas.filter((c) => c.id !== crianca.id) }));
         await recarregar({ silencioso: true });
         atualizarContadores();
+      } else {
+        setErroAcao({ id: crianca.id, erro: err });
       }
     } finally {
       setOcupado(null);
@@ -92,7 +97,7 @@ export default function CriancasSemTurma() {
                       value={escolhas[c.id] ?? ""}
                       onChange={(e) => setEscolhas((x) => ({ ...x, [c.id]: e.target.value }))}
                       aria-describedby={meuErro ? idErro : undefined}
-                      disabled={dados.turmas.length === 0}
+                      disabled={dados.turmas.length === 0 || ocupado === c.id}
                     >
                       <option value="">Escolha a turma</option>
                       {dados.turmas.map((t) => (

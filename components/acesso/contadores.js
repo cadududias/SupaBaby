@@ -1,5 +1,7 @@
-// Avisa a barra lateral da coordenação para recontar pedidos pendentes e crianças sem turma.
-// As telas chamam depois de aprovar, recusar ou enturmar.
+// O layout consulta novamente os contadores do perfil após uma ação local.
+import { createContext } from "react";
+
+export const ContextoPainel = createContext(null);
 export const EVENTO_CONTADORES = "sb:contadores";
 
 export function atualizarContadores() {

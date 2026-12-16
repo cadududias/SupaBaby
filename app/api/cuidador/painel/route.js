@@ -1,21 +1,11 @@
 import { comSessao } from "@/lib/api/sessao.js";
-import { consultar } from "@/lib/api/erros-banco.js";
+import { listarPaginas } from "@/lib/api/erros-banco.js";
 import { ok } from "@/lib/api/respostas.js";
 import { intervaloDoDia, paraInstanteSP } from "@/lib/api/tempo.js";
 
 // Mesma janela dos avisos de db/agendamentos.sql, inclusive na virada do dia.
 const atrasoMs = 12 * 60 * 60 * 1000;
 const antecedenciaMs = 15 * 60 * 1000;
-
-async function listarPaginas(consulta) {
-  const linhas = [];
-  const tamanho = 500;
-  for (let inicio = 0; ; inicio += tamanho) {
-    const pagina = await consultar(consulta().order("id").range(inicio, inicio + tamanho - 1));
-    linhas.push(...pagina);
-    if (pagina.length < tamanho) return linhas;
-  }
-}
 
 export async function GET() {
   return comSessao({ papeis: ["cuidador"] }, async ({ supabase }) => {

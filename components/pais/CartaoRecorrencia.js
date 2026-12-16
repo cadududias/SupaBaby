@@ -7,9 +7,7 @@ import Categoria, { CATEGORIAS } from "@/components/ui/Categoria";
 import MensagemErro from "@/components/ui/MensagemErro";
 import { dataBR } from "./formatar";
 import { diaHoraTexto, diasTexto } from "./calendario";
-
-export const AVISO_HORARIOS_IGNORADOS =
-  "Já existe um registro desse medicamento nesses horários. A série não criou outra dose. Confira o registro na agenda.";
+import { AVISO_HORARIOS_IGNORADOS } from "./recorrencia";
 
 const STATUS = {
   ativa: { rotulo: "Ativa" },

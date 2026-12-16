@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { agora, avisarAusencia } from "@/lib/exemplos/api";
+import { agora, avisarAusencia, preverAusencia } from "@/lib/exemplos/api";
 import { diaSP, ms, somaDias } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import MensagemErro from "@/components/ui/MensagemErro";
 import CampoArquivo from "./CampoArquivo";
 import { instanteDoCampo, proximaHoraCheia } from "./calendario";
-import { contarSuspensas, textoSuspensas } from "./suspensas";
+import { textoSuspensas } from "./suspensas";
 
 const periodoOk = (i, f) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(i) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(f) && ms(instanteDoCampo(f)) > ms(instanteDoCampo(i));
 
 /**
  * Aviso de ausência (RF22): motivo, início, fim e atestado opcional. Mostra antes de enviar quantas necessidades
- * pendentes ficam suspensas e, depois, o mesmo número. aoSalvar({ ausencia, suspensas }).
+ * pendentes ficam suspensas e, depois, a contagem no envio. aoSalvar({ ausencia, suspensas }).
  */
 export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
   const idErro = useId();
@@ -40,7 +40,7 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
     let vivo = true;
     const t = setTimeout(async () => {
       try {
-        const numero = await contarSuspensas(crianca.id, instanteDoCampo(inicio), instanteDoCampo(fim));
+        const { suspensas: numero } = await preverAusencia(crianca.id, instanteDoCampo(inicio), instanteDoCampo(fim));
         if (vivo) setPrevia({ chave, numero, falhou: false });
       } catch {
         if (vivo) setPrevia({ chave, numero: null, falhou: true });
@@ -61,15 +61,10 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
     setErro(null);
     setEnviando(true);
     try {
-      let suspensas = null;
-      if (periodoOk(inicio, fim)) {
-        // Conta antes de gravar: depois da ausência as pendências já aparecem como suspensas.
-        suspensas = await contarSuspensas(crianca.id, instanteDoCampo(inicio), instanteDoCampo(fim)).catch(() => null);
-      }
       const ausencia = await avisarAusencia(crianca.id, {
         motivo, inicio: instanteDoCampo(inicio), fim: instanteDoCampo(fim), atestado_path: atestado?.path ?? null,
       });
-      aoSalvar({ ausencia, suspensas });
+      aoSalvar({ ausencia, suspensas: ausencia.suspensas });
     } catch (err) {
       envioEmCurso.current = false;
       setErro(err);
@@ -100,9 +95,10 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
         />
         <div role="status" aria-live="polite" className="sb-formulario__previa">
           {previaAtual && !previaAtual.falhou && previaAtual.numero != null && (
-            <p><strong>{textoSuspensas(previaAtual.numero)}</strong> Elas não geram alerta para a equipe.</p>
+            <p><strong>{textoSuspensas(previaAtual.numero)}</strong> Horários suspensos não geram alertas.</p>
           )}
           {chave && !previaAtual && <p>Contando as necessidades do período…</p>}
+          {previaAtual?.falhou && <p>Não foi possível calcular a prévia. Você ainda pode avisar a ausência.</p>}
         </div>
         {erro && <MensagemErro id={idErro} erro={erro} />}
         <div className="sb-formulario__acoes">

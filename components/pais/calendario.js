@@ -42,17 +42,3 @@ export const diaHoraTexto = (instante) => `${dataBR(diaSP(instante)).slice(0, 5)
 
 /** "16/12/2026 08:00". */
 export const instanteCompleto = (instante) => `${dataBR(diaSP(instante))} ${horaSP(instante)}`;
-
-/** Os dias (AAAA-MM-DD) entre dois instantes, do primeiro ao último, no máximo `limite`. */
-export function diasDoPeriodo(inicio, fim, limite = 31) {
-  const dias = [];
-  const ultimo = diaSP(fim);
-  let dia = diaSP(inicio);
-  while (dia <= ultimo && dias.length < limite) {
-    dias.push(dia);
-    const d = new Date(`${dia}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + 1);
-    dia = d.toISOString().slice(0, 10);
-  }
-  return dias;
-}

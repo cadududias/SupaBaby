@@ -1,43 +1,17 @@
 "use client";
 
-import { agora, buscarAgenda, listarAusencias, listarCriancas, listarNecessidades, listarPedidosCadastro } from "@/lib/exemplos/api";
-import { diaSP } from "@/lib/exemplos/tempo";
+import { useContext } from "react";
+import { ContextoPainel } from "@/components/acesso/contadores";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
-import useCarga from "@/components/pais/useCarga";
 import { plural } from "@/components/coordenacao/rotulos";
-import { estadoAgora } from "@/components/cuidador/painel";
-import { useAvisos } from "@/components/acesso/avisos";
-
-async function carregar() {
-  const hoje = diaSP(agora());
-  const [pedidos, criancas] = await Promise.all([listarPedidosCadastro({ status: "pendente" }), listarCriancas()]);
-  const porCrianca = await Promise.all(
-    criancas.map(async (c) => {
-      const [necessidades, agenda, ausencias] = await Promise.all([
-        listarNecessidades(c.id, hoje), buscarAgenda(c.id, hoje), listarAusencias(c.id),
-      ]);
-      return {
-        atrasadas: necessidades.filter(n => estadoAgora(n, ausencias) === "atrasada").length,
-        ocorrencias: agenda.filter((e) => e.tipo === "ocorrencia").length,
-      };
-    }),
-  );
-  return {
-    pedidos: pedidos.length,
-    semTurma: criancas.filter((c) => c.turma_id == null).length,
-    atrasadas: porCrianca.reduce((s, c) => s + c.atrasadas, 0),
-    ocorrencias: porCrianca.reduce((s, c) => s + c.ocorrencias, 0),
-  };
-}
 
 /** Painel da coordenação: o que precisa de atenção hoje. */
 export default function Painel() {
-  const { dados, erro, carregando, recarregar } = useCarga(carregar, "painel");
-  useAvisos(recarregar);
+  const { dados, erro, carregando, recarregar } = useContext(ContextoPainel);
 
   const widgets = dados && [
     { chave: "pedidos", icone: "pedidos", numero: dados.pedidos, rotulo: plural(dados.pedidos, "pedido de cadastro", "pedidos de cadastro"), href: "/coordenacao/pedidos", acao: "Ver pedidos" },

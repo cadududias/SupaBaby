@@ -28,7 +28,8 @@ Este acordo permite montar as telas com dados de exemplo e desenvolver a API em 
 | PUT | `/api/cuidadores/[id]/turmas/[turmaId]` | Coordenação | — | 200 `{cuidador_id,turma_id}`, inclusive se já vinculado | 404 |
 | GET | `/api/criancas` | Todos | `?turma_id=3` opcional ou `?sem_turma=true` para coordenação | 200 `[{id,nome,data_nascimento,turma_id}]` | 400 filtros incompatíveis |
 | POST | `/api/criancas` | Pais | `{nome,data_nascimento}` | 201 `{id,nome,data_nascimento,turma_id:null}` | 400 |
-| PATCH | `/api/criancas/[id]/turma` | Coordenação | `{turma_id}` | 200 `{id,turma_id,enturmada_em}` | 404 |
+| PATCH | `/api/criancas/[id]/turma` | Coordenação | `{turma_id}` | 200 `{id,turma_id,enturmada_em}` na primeira enturmação | 404 se indisponível ou já enturmada |
+| GET | `/api/coordenacao/painel` | Coordenação | `?contadores=true` opcional | 200 `{pedidos,semTurma,atrasadas,ocorrencias}`. Com `contadores=true`, apenas `{pedidos,semTurma}` | 403 |
 | GET | `/api/criancas/[id]/saude` | Todos | — | 200 ficha ou `null` | 404 |
 | PUT | `/api/criancas/[id]/saude` | Pais | Ficha completa | 200 ficha salva | 400 |
 
@@ -78,8 +79,10 @@ A tela usa `tipo` e `registro_id` juntos como chave. A agenda serve para o resum
 | GET | `/api/criancas/[id]/anexos` | Todos | `?tipo=receita&registro_id=42` | 200 arquivo da necessidade ou, para atestado, da ausência | 404 |
 | POST | `/api/criancas/[id]/ocorrencias` | Cuidador | `{tipo,descricao?,ocorrida_em?}` | 201 `{id,crianca_id,tipo,descricao,ocorrida_em}` | 400 |
 | GET | `/api/criancas/[id]/ausencias` | Todos | — | 200 `[{id,inicio,fim,motivo,atestado_path}]` | 404 |
-| POST | `/api/criancas/[id]/ausencias` | Pais | `{motivo,inicio,fim,atestado_path?}` | 201 ausência com ID | 422 fim anterior ou igual ao início |
+| GET | `/api/criancas/[id]/ausencias` | Pais | `?previa=true&inicio=...&fim=...` | 200 `{suspensas}` com as pendências em todo o intervalo, do início inclusivo ao fim exclusivo | 422 período inválido |
+| POST | `/api/criancas/[id]/ausencias` | Pais | `{motivo,inicio,fim,atestado_path?}` | 201 ausência com ID, `crianca_id` e `suspensas` recontadas antes da gravação (`null` se a contagem falhar) | 422 fim anterior ou igual ao início |
 | GET | `/api/notificacoes` | Destinatário | — | 200 lista dos próprios avisos, mais recentes primeiro | 401 |
+| GET | `/api/notificacoes` | Destinatário | `?resumo=true` | 200 `{naoLidos}` de todas as crianças do destinatário | 401 |
 | PATCH | `/api/notificacoes/[id]` | Destinatário | `{lida:true}` | 200 `{id,lida_em}` | 404 |
 
 **Dados comuns.** Envie `categoria`, `descricao` e `prioridade` (padrão `normal`, também aceita `baixa` e `alta`). Categorias válidas são `alimentacao`, `leite_materno`, `medicacao`, `higiene`, `sono` e `outros`. Para `medicacao`, inclua `medicamento`, `dose` e `receita_path`. A mesma criança só pode ter uma necessidade do mesmo medicamento no mesmo instante, ignorando caixa e espaços nas pontas do nome.
