@@ -98,11 +98,9 @@ function AreaAutenticada({ papel, sairAgora, children }) {
     }
     // A passagem do horário e as ocorrências não geram avisos para a coordenação.
     const timer = noPainel ? setInterval(atualizar, 30000) : null;
-    document.addEventListener("visibilitychange", atualizar);
     window.addEventListener(EVENTO_CONTADORES, atualizar);
     return () => {
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", atualizar);
       window.removeEventListener(EVENTO_CONTADORES, atualizar);
     };
   }, [noPainel, recarregar]);

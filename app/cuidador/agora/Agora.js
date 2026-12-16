@@ -50,8 +50,7 @@ export default function Agora({ avisoId }) {
     );
     setConflito(null);
     setConfirmacao(`${horaSP(agora())}: ${item.crianca.nome}, ${item.necessidade.descricao}, ${TEXTO_CONFIRMADO[resultado]}.`);
-    // O cartão sai da lista e leva o foco junto: o foco vai para a confirmação. A recarga troca o "bilhete" e
-    // descarta qualquer resposta mais velha que ainda estivesse a caminho (ela desfaria o registro na tela).
+    // O cartão sai da lista, então o foco vai para a confirmação e a recarga busca outras mudanças.
     setTimeout(() => campoConfirmacao.current?.focus(), 0);
     recarregar({ silencioso: true });
   }, [definir, recarregar]);

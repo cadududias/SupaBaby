@@ -110,7 +110,7 @@ function NecessidadesDaCrianca({ pedida }) {
     } else if (tipo === "recorrencia") {
       setAba("repeticoes");
       // A série que o POST devolveu já traz os horarios_ignorados: entra na lista agora e o aviso sai junto com a confirmação.
-      recorrencias.definir((atual) => [...(atual ?? []).filter((s) => s.id !== resultado.id), resultado]);
+      recorrencias.definir((atual) => [...atual.filter((s) => s.id !== resultado.id), resultado], []);
       recorrencias.recarregar({ silencioso: true });
       necessidades.recarregar({ silencioso: true });
       setAviso(avisoRecorrencia(resultado, "criada"));

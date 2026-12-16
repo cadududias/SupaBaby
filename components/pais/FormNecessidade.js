@@ -61,6 +61,10 @@ export default function FormNecessidade({ crianca, serie, iniciarRepetindo = fal
   const mudarCalendario = (parte) => setCalendario((c) => ({ ...c, ...parte }));
 
   function escolherCategoria(valor) {
+    if (medicacao && valor !== categoria) {
+      setReceita(null);
+      setSubindo(false);
+    }
     setCategoria(valor);
     setProblema(null);
     if (!COM_REGUA.includes(valor)) setMl(0);
@@ -68,6 +72,7 @@ export default function FormNecessidade({ crianca, serie, iniciarRepetindo = fal
 
   async function enviar(e) {
     e.preventDefault();
+    if (enviando || subindo) return;
     setProblema(null);
     if (semTurma) return setProblema({ erro: erroApi("SEM_TURMA") });
     if (!categoria) return setProblema({ mensagem: "Escolha a categoria da necessidade." });

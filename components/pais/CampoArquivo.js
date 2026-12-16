@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { enviarAnexo } from "@/lib/exemplos/api";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Icone from "@/components/ui/Icone";
@@ -9,33 +9,47 @@ import MensagemErro from "@/components/ui/MensagemErro";
 /**
  * Anexo de receita ou de atestado (POST /api/criancas/[id]/anexos). O arquivo sobe assim que é escolhido
  * (enviarAnexo antes do envio do formulário) e o formulário guarda só o caminho devolvido.
- * valor: { path, nome } ou null. aoMudar recebe o novo valor. `ocupado` avisa o formulário durante o envio.
+ * valor: { path, nome } ou null. aoMudar recebe o novo valor. `aoOcupar` avisa o formulário durante o envio.
  */
 export default function CampoArquivo({ rotulo, tipo, criancaId, valor, aoMudar, aoOcupar, ajuda, obrigatorio = false, invalido = false, idAjuda }) {
   const id = useId();
   const entrada = useRef(null);
+  const upload = useRef(null);
   const botaoTrocar = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState(null);
   const [rodada, setRodada] = useState(0); // troca a chave do input para limpar o arquivo escolhido
 
+  useEffect(() => () => upload.current?.abort(), []);
+
   async function escolher(e) {
-    const arquivo = e.target.files?.[0];
+    const campo = e.currentTarget;
+    const arquivo = campo.files?.[0];
     if (!arquivo) return;
+    upload.current?.abort();
+    const controle = new AbortController();
+    upload.current = controle;
+    // O campo pode ter saído do formulário enquanto a resposta estava a caminho.
+    const atual = () => entrada.current === campo && !controle.signal.aborted;
     setErro(null);
     setEnviando(true);
     aoOcupar?.(true);
     try {
-      const { path } = await enviarAnexo(criancaId, { arquivo, tipo });
+      const { path } = await enviarAnexo(criancaId, { arquivo, tipo, signal: controle.signal });
+      if (!atual()) return;
       aoMudar({ path, nome: arquivo.name });
       setTimeout(() => botaoTrocar.current?.focus(), 0);
     } catch (err) {
+      if (!atual()) return;
       setErro(err);
       setRodada((r) => r + 1);
       setTimeout(() => entrada.current?.focus(), 0);
     } finally {
-      setEnviando(false);
-      aoOcupar?.(false);
+      if (atual()) {
+        upload.current = null;
+        setEnviando(false);
+        aoOcupar?.(false);
+      }
     }
   }
 
