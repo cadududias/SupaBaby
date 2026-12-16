@@ -36,9 +36,14 @@ export default function Pedidos() {
       atualizarContadores();
       setTimeout(() => titulo.current?.focus(), 0);
     } catch (err) {
-      setErroAcao(err);
-      // Pedido que já foi decidido em outro lugar: a lista se atualiza sozinha.
-      if (err?.codigo === "NAO_ENCONTRADO") recarregar({ silencioso: true });
+      if (err?.codigo === "NAO_ENCONTRADO") {
+        // Pedido já decidido em outro lugar: atualiza a lista (antes de liberar novos cliques) e os contadores.
+        setErroAcao({ codigo: err.codigo, mensagem: "Este pedido já foi decidido ou não existe mais. A lista foi atualizada." });
+        await recarregar({ silencioso: true });
+        atualizarContadores();
+      } else {
+        setErroAcao(err);
+      }
     } finally {
       setOcupado(null);
     }
@@ -72,10 +77,10 @@ export default function Pedidos() {
                 <p>{p.telefone ? `${p.telefone} · ` : ""}pediu {quandoTexto(p.pedido_em, hoje)}</p>
               </div>
               <div className="sb-linha-coord__acoes">
-                <BotaoAdesivo variante="primario" icone="visto" disabled={ocupado != null} onClick={() => decidir(p, true)}>
+                <BotaoAdesivo variante="primario" icone="visto" aria-disabled={ocupado != null || undefined} onClick={() => decidir(p, true)}>
                   {ocupado === p.id ? "Enviando…" : "Aprovar"}<span className="sb-so-leitor">: {p.nome}</span>
                 </BotaoAdesivo>
-                <BotaoAdesivo variante="perigo" icone="fechar" disabled={ocupado != null} onClick={() => decidir(p, false)}>
+                <BotaoAdesivo variante="perigo" icone="fechar" aria-disabled={ocupado != null || undefined} onClick={() => decidir(p, false)}>
                   Recusar<span className="sb-so-leitor">: {p.nome}</span>
                 </BotaoAdesivo>
               </div>

@@ -34,7 +34,8 @@ export default function Turmas() {
     setEnviando(true);
     try {
       const turma = await criarTurma({ nome, faixa_etaria: faixa });
-      definir((d) => ({ ...d, turmas: [...d.turmas, turma] }));
+      definir((d) => (d ? { ...d, turmas: [...d.turmas, turma] } : d));
+      if (!dados) recarregar({ silencioso: true });
       setResultado(`Turma ${turma.nome} criada.`);
       setNome("");
       atualizarContadores();
@@ -47,7 +48,7 @@ export default function Turmas() {
     }
   }
 
-  const nomeEmUso = erroForm?.codigo === "NOME_EM_USO";
+  const nomeRuim = erroForm?.codigo === "NOME_EM_USO" || erroForm?.codigo === "DADOS_INVALIDOS";
 
   return (
     <main className="sb-pagina sb-pagina--larga" aria-labelledby="titulo-turmas">
@@ -67,7 +68,7 @@ export default function Turmas() {
               <input
                 ref={campoNome} name="nome" required autoComplete="off" placeholder="Ex.: Berçário I B"
                 value={nome} onChange={(e) => setNome(e.target.value)}
-                aria-invalid={nomeEmUso ? "true" : undefined} aria-describedby={erroForm ? idErro : undefined}
+                aria-invalid={nomeRuim ? "true" : undefined} aria-describedby={erroForm ? idErro : undefined}
               />
             </label>
             <label>
@@ -80,7 +81,7 @@ export default function Turmas() {
           {erroForm && <MensagemErro id={idErro} erro={erroForm} />}
           <div role="status" aria-live="polite">{resultado && <p><strong>{resultado}</strong></p>}</div>
           <div className="sb-formulario__acoes">
-            <BotaoAdesivo type="submit" variante="primario" icone="mais" disabled={enviando}>{enviando ? "Criando…" : "Criar turma"}</BotaoAdesivo>
+            <BotaoAdesivo type="submit" variante="primario" icone="mais" aria-disabled={enviando || undefined}>{enviando ? "Criando…" : "Criar turma"}</BotaoAdesivo>
           </div>
         </form>
       </Cartao>

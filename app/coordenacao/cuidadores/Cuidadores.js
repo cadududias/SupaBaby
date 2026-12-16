@@ -18,6 +18,7 @@ const carregar = async () => {
 export default function Cuidadores() {
   const { dados, erro, carregando, recarregar, definir } = useCarga(carregar, "cuidadores");
   const idErroForm = useId();
+  const titulo = useRef(null);
   const campoNome = useRef(null);
   const campoEmail = useRef(null);
   const [form, setForm] = useState({ nome: "", email: "", telefone: "" });
@@ -36,11 +37,17 @@ export default function Cuidadores() {
     if (enviando) return;
     setErroForm(null);
     setCriado(null);
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      setErroForm({ codigo: "EMAIL_INVALIDO", mensagem: "Informe o e-mail completo, como nome@creche.com.br." });
+      campoEmail.current?.focus();
+      return;
+    }
     setEnviando(true);
     try {
       const novo = await criarCuidador(form);
       // A lista não traz telefone no retorno do POST; usamos o que foi digitado.
-      definir((d) => ({ ...d, cuidadores: [...d.cuidadores, { id: novo.id, nome: novo.nome, telefone: form.telefone.trim() || null, turma_ids: novo.turma_ids }] }));
+      definir((d) => (d ? { ...d, cuidadores: [...d.cuidadores, { id: novo.id, nome: novo.nome, telefone: form.telefone.trim() || null, turma_ids: novo.turma_ids }] } : d));
+      if (!dados) recarregar({ silencioso: true });
       setCriado(novo);
       setForm({ nome: "", email: "", telefone: "" });
       campoNome.current?.focus();
@@ -66,21 +73,22 @@ export default function Cuidadores() {
         cuidadores: d.cuidadores.map((c) => (c.id === cuidador.id ? { ...c, turma_ids: [...new Set([...c.turma_ids, Number(turmaId)])] } : c)),
       }));
       setEscolhas((x) => ({ ...x, [cuidador.id]: "" }));
+      setTimeout(() => (document.getElementById(`turma-cuidador-${cuidador.id}`) ?? titulo.current)?.focus(), 0);
       setResultado(`${cuidador.nome} agora também atende ${turma?.nome ?? "a turma"}.`);
     } catch (err) {
       setErroAtribuir({ id: cuidador.id, erro: err });
-      if (err?.codigo === "NAO_ENCONTRADO") recarregar({ silencioso: true });
+      if (err?.codigo === "NAO_ENCONTRADO") await recarregar({ silencioso: true });
     } finally {
       setOcupado(null);
     }
   }
 
-  const emailEmUso = erroForm?.codigo === "EMAIL_EM_USO";
+  const emailRuim = erroForm?.codigo === "EMAIL_EM_USO" || erroForm?.codigo === "EMAIL_INVALIDO";
 
   return (
     <main className="sb-pagina sb-pagina--larga" aria-labelledby="titulo-cuidadores">
       <div>
-        <h1 id="titulo-cuidadores">Cuidadores</h1>
+        <h1 id="titulo-cuidadores" ref={titulo} tabIndex={-1}>Cuidadores</h1>
         {dados && <p>{plural(dados.cuidadores.length, "cuidador cadastrado", "cuidadores cadastrados")}.</p>}
       </div>
 
@@ -89,13 +97,13 @@ export default function Cuidadores() {
           <div className="sb-duas-colunas">
             <label>
               Nome
-              <input ref={campoNome} name="nome" required autoComplete="off" value={form.nome} onChange={muda("nome")} />
+              <input ref={campoNome} name="nome" required autoComplete="off" value={form.nome} onChange={muda("nome")} aria-invalid={erroForm?.codigo === "DADOS_INVALIDOS" ? "true" : undefined} aria-describedby={erroForm && !emailRuim ? idErroForm : undefined} />
             </label>
             <label>
               E-mail
               <input
                 ref={campoEmail} name="email" type="email" required autoComplete="off" value={form.email} onChange={muda("email")}
-                aria-invalid={emailEmUso ? "true" : undefined} aria-describedby={erroForm ? idErroForm : undefined}
+                aria-invalid={emailRuim ? "true" : undefined} aria-describedby={emailRuim ? idErroForm : undefined}
               />
             </label>
             <label>
@@ -105,17 +113,17 @@ export default function Cuidadores() {
           </div>
           {erroForm && <MensagemErro id={idErroForm} erro={erroForm} />}
           <div className="sb-formulario__acoes">
-            <BotaoAdesivo type="submit" variante="primario" icone="mais" disabled={enviando}>{enviando ? "Cadastrando…" : "Cadastrar cuidador"}</BotaoAdesivo>
+            <BotaoAdesivo type="submit" variante="primario" icone="mais" aria-disabled={enviando || undefined}>{enviando ? "Cadastrando…" : "Cadastrar cuidador"}</BotaoAdesivo>
           </div>
         </form>
         <div role="status" aria-live="polite">
           {criado && (
             <p>
-              <strong>{criado.nome} foi cadastrado e já está aprovado, sem turma.</strong> Atribua uma turma abaixo para a pessoa ver as crianças.
+              <strong>Cadastro de {criado.nome} criado e aprovado, sem turma.</strong> Atribua uma turma abaixo para a pessoa ver as crianças.
             </p>
           )}
         </div>
-        <MensagemErro tipo="aviso" mensagem="Primeiro acesso em aberto: o cadastro cria o login sem senha e a API não devolve senha, link nem convite. A forma de entrega ainda não foi decidida (docs/06-tasks.md, seção 6)." />
+        <MensagemErro tipo="aviso" mensagem="Primeiro acesso em aberto: o cadastro cria o login sem senha e a API não devolve senha, link nem convite. A forma de entrega ainda não foi decidida. Combine com a equipe antes de avisar a pessoa." />
       </Cartao>
 
       {carregando && <Carregando rotulo="Buscando cuidadores…" bloco />}
@@ -144,14 +152,15 @@ export default function Cuidadores() {
                     <label>
                       <span className="sb-so-leitor">Atribuir turma a {c.nome}</span>
                       <select
+                        id={`turma-cuidador-${c.id}`}
                         value={escolhas[c.id] ?? ""} onChange={(e) => setEscolhas((x) => ({ ...x, [c.id]: e.target.value }))}
-                        aria-describedby={meuErro ? idErro : undefined} disabled={ocupado != null}
+                        aria-describedby={meuErro ? idErro : undefined}
                       >
                         <option value="">Escolha a turma</option>
                         {livres.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
                       </select>
                     </label>
-                    <BotaoAdesivo icone="turma" disabled={ocupado != null || !escolhas[c.id]} onClick={() => atribuir(c)}>
+                    <BotaoAdesivo icone="turma" disabled={!escolhas[c.id]} aria-disabled={ocupado != null || undefined} onClick={() => atribuir(c)}>
                       {ocupado === c.id ? "Atribuindo…" : "Atribuir"}<span className="sb-so-leitor">: {c.nome}</span>
                     </BotaoAdesivo>
                   </div>

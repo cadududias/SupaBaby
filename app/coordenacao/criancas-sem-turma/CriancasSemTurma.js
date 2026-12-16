@@ -37,12 +37,15 @@ export default function CriancasSemTurma() {
       await enturmarCrianca(crianca.id, { turma_id: Number(turmaId) });
       const turma = dados.turmas.find((t) => t.id === Number(turmaId));
       definir((d) => ({ ...d, criancas: d.criancas.filter((c) => c.id !== crianca.id) }));
-      setResultado(`${crianca.nome} foi enturmada em ${turma?.nome ?? "uma turma"}.`);
+      setResultado(`${crianca.nome} entrou na turma ${turma?.nome ?? ""}.`.replace("  "," "));
       atualizarContadores();
       setTimeout(() => titulo.current?.focus(), 0);
     } catch (err) {
       setErroAcao({ id: crianca.id, erro: err });
-      if (err?.codigo === "NAO_ENCONTRADO") recarregar({ silencioso: true });
+      if (err?.codigo === "NAO_ENCONTRADO") {
+        await recarregar({ silencioso: true });
+        atualizarContadores();
+      }
     } finally {
       setOcupado(null);
     }
@@ -87,7 +90,7 @@ export default function CriancasSemTurma() {
                       value={escolhas[c.id] ?? ""}
                       onChange={(e) => setEscolhas((x) => ({ ...x, [c.id]: e.target.value }))}
                       aria-describedby={meuErro ? idErro : undefined}
-                      disabled={ocupado != null || dados.turmas.length === 0}
+                      disabled={dados.turmas.length === 0}
                     >
                       <option value="">Escolha a turma</option>
                       {dados.turmas.map((t) => (
@@ -95,7 +98,7 @@ export default function CriancasSemTurma() {
                       ))}
                     </select>
                   </label>
-                  <BotaoAdesivo variante="primario" icone="turma" disabled={ocupado != null || !escolhas[c.id]} onClick={() => enturmar(c)}>
+                  <BotaoAdesivo variante="primario" icone="turma" disabled={!escolhas[c.id]} aria-disabled={ocupado != null || undefined} onClick={() => enturmar(c)}>
                     {ocupado === c.id ? "Enturmando…" : "Enturmar"}<span className="sb-so-leitor">: {c.nome}</span>
                   </BotaoAdesivo>
                 </div>

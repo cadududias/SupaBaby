@@ -10,6 +10,7 @@ import MensagemErro from "@/components/ui/MensagemErro";
 import useCarga from "@/components/pais/useCarga";
 import { plural } from "@/components/coordenacao/rotulos";
 
+// Atrasada aqui = pendente com horário já passado (aproximação: o alerta do RF20 também considera ausências em curso).
 // Não há rota agregada: contamos atrasadas e ocorrências do dia criança a criança (a rota real fica para o T21).
 async function carregar() {
   const hoje = diaSP(agora());
