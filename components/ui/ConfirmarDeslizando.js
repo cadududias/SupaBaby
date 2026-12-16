@@ -140,7 +140,7 @@ export default function ConfirmarDeslizando({
   return (
     <div className={classes}>
       <div className="sb-deslizar__trilho" ref={trilho}>
-        <span className="sb-deslizar__preenchimento" style={{ width: feito ? "100%" : `${x + 52}px` }} />
+        <span className="sb-deslizar__preenchimento" style={{ width: feito ? "100%" : x > 0 ? `${x + 30}px` : 0 }} />
         <span className="sb-deslizar__rotulo">{feito ? rotuloConfirmado : rotulo}</span>
         <button
           ref={botao}

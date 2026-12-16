@@ -161,7 +161,11 @@ img, svg { display: block; max-width: 100%; }
   transition: background .15s, color .15s, transform .3s var(--sb-mola);
 }
 .sb-item-lateral:hover { background: var(--sb-fundo); color: var(--sb-texto); }
-.sb-item-lateral[aria-current="page"] { background: var(--sb-suave); color: var(--sb-texto); font-weight: 900; box-shadow: inset 4px 0 0 var(--sb-acao); }
+.sb-item-lateral { position: relative; }
+.sb-item-lateral[aria-current="page"] { background: var(--sb-suave); color: var(--sb-texto); font-weight: 900; }
+.sb-item-lateral[aria-current="page"]::before {
+  content: ""; position: absolute; left: 25%; right: 25%; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: var(--sb-acao);
+}
 .sb-item-lateral[aria-current="page"] .sb-icone { color: var(--sb-acao); }
 .sb-item-lateral .sb-contador { margin-left: auto; }
 @media (min-width: 981px) {
@@ -171,6 +175,9 @@ img, svg { display: block; max-width: 100%; }
     border-bottom: 0; border-right: 2px solid var(--sb-linha); padding: 28px 16px 20px;
   }
   .sb-barra-lateral__marca { padding: 0 8px; }
+  .sb-item-lateral { white-space: normal; line-height: 1.2; }
+  .sb-item-lateral span:not(.sb-contador) { min-width: 0; }
+  .sb-item-lateral[aria-current="page"]::before { left: 0; right: auto; top: 20%; bottom: 20%; width: 4px; height: auto; border-radius: 0 4px 4px 0; }
   .sb-barra-lateral__marca img { height: 44px; }
   .sb-barra-lateral ul { flex-direction: column; gap: 6px; }
   .sb-barra-lateral__rodape { margin: auto 0 0; border-top: 2px solid var(--sb-linha); padding-top: 14px; flex-direction: column; }
@@ -194,7 +201,7 @@ img, svg { display: block; max-width: 100%; }
 .sb-botao--destaque { --b-fundo: var(--sb-destaque); --b-texto: var(--sb-texto); --b-borda: #D99A1F; --b-sombra: #C98A14; }
 .sb-botao--perigo { --b-fundo: var(--sb-painel); --b-texto: var(--sb-erro-texto); --b-borda: #E7A9A1; --b-sombra: #E7A9A1; }
 .sb-botao--discreto { --b-fundo: transparent; --b-texto: var(--sb-acao); --b-borda: transparent; --b-sombra: transparent; box-shadow: none; }
-.sb-botao--discreto:hover { background: var(--sb-suave); box-shadow: none; transform: none; }
+.sb-botao--discreto:hover { background: var(--sb-suave); color: #9E2638; box-shadow: none; transform: none; }
 .sb-botao--discreto:active { transform: none; box-shadow: none; }
 .sb-botao--grande { min-height: 56px; padding-inline: 28px; font-size: 1.1rem; }
 .sb-botao--bloco { display: flex; width: 100%; }
