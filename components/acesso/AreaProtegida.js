@@ -67,7 +67,7 @@ export default function AreaProtegida({ papel, children }) {
       ) : (
         <Cabecalho acoes={<BotaoAdesivo variante="discreto" icone="sair" onClick={sairAgora}>Sair</BotaoAdesivo>} />
       )}
-      <div id="conteudo">{children}</div>
+      <div id="conteudo" tabIndex={-1}>{children}</div>
       {!lateral && <BarraInferior itens={itens} />}
     </div>
   );

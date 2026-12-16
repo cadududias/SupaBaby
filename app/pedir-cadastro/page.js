@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { entrar, emailAtual } from "@/lib/exemplos/sessao";
 import { buscarMe, pedirCadastro } from "@/lib/exemplos/api";
+import { erroApi } from "@/lib/exemplos/erro";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
 import { soltarConfete } from "@/components/acesso/confete";
+import { destinoDe } from "@/components/acesso/destino";
 
 export default function PedirCadastro() {
   const router = useRouter();
@@ -22,31 +24,51 @@ export default function PedirCadastro() {
   const [erro, setErro] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [feito, setFeito] = useState(false);
+  const timer = useRef(null);
+  const vivo = useRef(true);
 
   useEffect(() => {
+    vivo.current = true;
+    return () => {
+      vivo.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    let ativo = true;
     const atual = emailAtual();
     if (!atual) return setPronto(true);
     buscarMe().then(
       (me) => {
-        if (me && me.status_cadastro !== "recusado") return router.replace("/aguardando");
+        if (!ativo) return;
+        if (me && me.status_cadastro !== "recusado") return router.replace(destinoDe(me));
         setEmailSessao(atual);
         if (me) setNome(me.nome);
         setPronto(true);
       },
-      () => setPronto(true),
+      () => ativo && setPronto(true),
     );
+    return () => {
+      ativo = false;
+    };
   }, [router]);
 
   async function enviar(e) {
     e.preventDefault();
+    if (enviando || feito) return;
     setErro(null);
     setEnviando(true);
     try {
-      if (!emailSessao) await entrar(email, senha);
+      if (!nome.trim()) throw erroApi("DADOS_INVALIDOS");
+      if (!emailSessao) {
+        await entrar(email, senha);
+        setEmailSessao(email.trim().toLowerCase()); // já entrou: se o pedido falhar, não pede e-mail e senha de novo
+      }
       await pedirCadastro({ nome, telefone: telefone.trim() || undefined });
       setFeito(true);
       soltarConfete(botao.current);
-      setTimeout(() => router.replace("/aguardando"), 1300);
+      timer.current = setTimeout(() => vivo.current && router.replace("/aguardando"), 1300);
     } catch (err) {
       setErro(err);
       setEnviando(false);
@@ -96,15 +118,15 @@ export default function PedirCadastro() {
         )}
         {erro && (
           <MensagemErro erro={erro}>
-            {erro.codigo === "CADASTRO_JA_PEDIDO" && <a href="/aguardando">Ver meu cadastro</a>}
+            {erro.codigo === "CADASTRO_JA_PEDIDO" && <BotaoAdesivo href="/aguardando" variante="discreto">Ver meu cadastro</BotaoAdesivo>}
           </MensagemErro>
         )}
-        <BotaoAdesivo ref={botao} type="submit" variante="primario" grande bloco disabled={enviando || feito}
+        <BotaoAdesivo ref={botao} type="submit" variante="primario" grande bloco aria-disabled={enviando || feito}
           icone={feito ? "visto" : undefined}>
           {feito ? "Pedido enviado" : enviando ? "Enviando…" : "Enviar pedido"}
         </BotaoAdesivo>
         <p role="status" className="sb-so-leitor">{feito ? "Pedido enviado. Aguarde a aprovação do coordenador." : ""}</p>
-        <BotaoAdesivo href="/entrar" variante="discreto" bloco>Voltar para entrar</BotaoAdesivo>
+        <BotaoAdesivo href="/entrar" variante="discreto" bloco aria-disabled={enviando || feito}>Voltar para entrar</BotaoAdesivo>
         <small>Nesta fase de testes, use um e-mail @supababy.test e a senha demo.</small>
       </form>
     </main>

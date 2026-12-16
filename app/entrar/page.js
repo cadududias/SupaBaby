@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { entrar } from "@/lib/exemplos/sessao";
 import { buscarMe } from "@/lib/exemplos/api";
@@ -15,6 +15,14 @@ export default function Entrar() {
   const [erro, setErro] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [tremer, setTremer] = useState(0);
+  const vivo = useRef(true);
+
+  useEffect(() => {
+    vivo.current = true;
+    return () => {
+      vivo.current = false;
+    };
+  }, []);
 
   async function enviar(e) {
     e.preventDefault();
@@ -22,7 +30,8 @@ export default function Entrar() {
     setEnviando(true);
     try {
       await entrar(email, senha);
-      router.replace(destinoDe(await buscarMe()));
+      const destino = destinoDe(await buscarMe());
+      if (vivo.current) router.replace(destino);
     } catch (err) {
       setErro(err);
       setTremer((n) => n + 1);
@@ -42,7 +51,7 @@ export default function Entrar() {
         <label>
           E-mail
           <input type="email" name="email" autoComplete="email" required value={email}
-            onChange={(e) => setEmail(e.target.value)} aria-describedby={erro ? "erro-entrar" : undefined} />
+            onChange={(e) => setEmail(e.target.value)} aria-invalid={erro ? "true" : undefined} aria-describedby={erro ? "erro-entrar" : undefined} />
         </label>
         <label>
           Senha

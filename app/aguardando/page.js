@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { buscarMe } from "@/lib/exemplos/api";
 import { sair } from "@/lib/exemplos/sessao";
@@ -12,17 +12,28 @@ import { destinoDe } from "@/components/acesso/destino";
 export default function Aguardando() {
   const router = useRouter();
   const [me, setMe] = useState(null);
+  const titulo = useRef(null);
 
   useEffect(() => {
+    let vivo = true;
     buscarMe().then(
       (r) => {
+        if (!vivo) return;
         const destino = destinoDe(r);
         if (destino === "/aguardando") setMe(r);
         else router.replace(destino);
       },
-      () => router.replace("/entrar"),
+      () => vivo && router.replace("/entrar"),
     );
+    return () => {
+      vivo = false;
+    };
   }, [router]);
+
+  // Leitores de tela anunciam o estado: o foco vai para o título assim que o cadastro carrega.
+  useEffect(() => {
+    if (me) titulo.current?.focus();
+  }, [me]);
 
   async function sairAgora() {
     await sair();
@@ -42,7 +53,7 @@ export default function Aguardando() {
     <main className="sb-acesso">
       <section className="sb-acesso__cartao sb-entra" aria-labelledby="titulo-aguardando">
         <img src="/simbolo.svg" alt="" width="64" height="64" className="sb-acesso__simbolo" />
-        <h1 id="titulo-aguardando">{recusado ? "Cadastro recusado" : "Aguardando aprovação"}</h1>
+        <h1 id="titulo-aguardando" ref={titulo} tabIndex={-1}>{recusado ? "Cadastro recusado" : "Aguardando aprovação"}</h1>
         <div className={`sb-mensagem sb-mensagem--${recusado ? "erro" : "aviso"}`} role="status">
           <Icone nome={recusado ? "alerta" : "relogio"} tamanho={22} />
           <p>
