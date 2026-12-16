@@ -20,7 +20,8 @@
   --sb-painel: #FFFFFF;
   --sb-mudo: #6E697D;          /* texto secundário: 5,1:1 sobre o fundo */
   --sb-linha: #EFE7E3;
-  --sb-linha-forte: #DCCFC8;
+  --sb-linha-forte: #DCCFC8;      /* só decoração (bordas de cartão e botão) */
+  --sb-campo-borda: #8C7D85;      /* contorno de campos: 3,9:1 sobre branco (WCAG 1.4.11) */
   --sb-foco: #418FCF;
   --sb-erro-fundo: #FFEBE7;
   --sb-erro-texto: #A32F2F;
@@ -62,7 +63,7 @@
 
   color: var(--sb-texto);
   background: var(--sb-fundo);
-  font: 600 16px/1.5 var(--sb-fonte-texto);
+  font: 600 100%/1.5 var(--sb-fonte-texto);
   font-synthesis: none;
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
@@ -86,7 +87,7 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 input, select, textarea {
   display: block; width: 100%; min-height: var(--sb-toque);
-  border: 2px solid var(--sb-linha-forte); background: var(--sb-painel);
+  border: 2px solid var(--sb-campo-borda); background: var(--sb-painel);
   border-radius: var(--sb-raio-pequeno); padding: 10px 14px; font-weight: 600;
 }
 textarea { min-height: 96px; resize: vertical; }
@@ -126,8 +127,8 @@ img, svg { display: block; max-width: 100%; }
 .sb-barra-inferior li { flex: 1; min-width: 0; }
 .sb-item-inferior {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 60px; padding: 6px 4px; border-radius: var(--sb-raio-pequeno);
-  color: var(--sb-mudo); text-decoration: none; font-size: .8rem; font-weight: 700; text-align: center; line-height: 1.15;
+  min-height: 60px; padding: 6px 2px; border-radius: var(--sb-raio-pequeno);
+  color: var(--sb-mudo); text-decoration: none; font-size: .78rem; font-weight: 700; text-align: center; line-height: 1.15;
   transition: background .15s, color .15s, transform .3s var(--sb-mola);
 }
 .sb-item-inferior:hover { background: var(--sb-fundo); color: var(--sb-texto); }
@@ -138,7 +139,7 @@ img, svg { display: block; max-width: 100%; }
 }
 .sb-item-inferior[aria-current="page"] .sb-icone { color: var(--sb-acao); }
 .sb-item-inferior:active { transform: scale(.95); }
-.sb-item-inferior > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sb-item-inferior > span:not(.sb-contador) { white-space: nowrap; overflow-wrap: normal; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .sb-contador {
   display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
   border-radius: 999px; background: var(--sb-acao); color: #fff; font-size: .78rem; font-weight: 900; line-height: 1;
@@ -182,6 +183,16 @@ img, svg { display: block; max-width: 100%; }
   .sb-barra-lateral ul { flex-direction: column; gap: 6px; }
   .sb-barra-lateral__rodape { margin: auto 0 0; border-top: 2px solid var(--sb-linha); padding-top: 14px; flex-direction: column; }
 }
+
+/* Cabeçalho do app (pais e cuidador): marca e botão Sair, já que a barra inferior só tem 4 itens */
+.sb-cabecalho {
+  position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 6px 16px; background: var(--sb-fundo); border-bottom: 2px solid var(--sb-linha);
+}
+.sb-cabecalho__marca { display: flex; align-items: center; min-height: var(--sb-toque); }
+.sb-cabecalho__marca img { height: 30px; width: auto; }
+.sb-cabecalho__acoes { display: flex; align-items: center; gap: 8px; }
+.sb-cabecalho .sb-botao--discreto { min-height: var(--sb-toque); padding-block: 6px; }
 
 /* ---------- 5. Botão adesivo ---------- */
 .sb-botao {
@@ -286,6 +297,9 @@ img, svg { display: block; max-width: 100%; }
   box-shadow: 0 2px 0 #8A1F30; transition: background .3s;
 }
 .sb-deslizar__botao:active { cursor: grabbing; }
+.sb-deslizar__botao:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.sb-deslizar__trilho:has(.sb-deslizar__botao:focus-visible) { outline: 3px solid var(--sb-foco); outline-offset: 3px; }
+.sb-deslizar--feito .sb-deslizar__botao { left: auto; right: 4px; }
 .sb-deslizar--solto .sb-deslizar__botao { transition: transform .4s var(--sb-mola), background .3s; }
 .sb-deslizar--solto .sb-deslizar__preenchimento { transition: width .4s var(--sb-mola); }
 .sb-deslizar:not(.sb-deslizar--arrastando):not(.sb-deslizar--feito) .sb-deslizar__botao { animation: sb-cutuca 2.4s var(--sb-mola) 1s 3; }

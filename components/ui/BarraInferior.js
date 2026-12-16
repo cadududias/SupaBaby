@@ -8,7 +8,7 @@ import ItemDeBarra from "./ItemDeBarra";
 export default function BarraInferior({ itens, ativo, aoNavegar, rotulo = "Navegação principal" }) {
   return (
     <nav className="sb-barra-inferior" aria-label={rotulo}>
-      <ul>
+      <ul role="list">
         {itens.slice(0, 4).map((item) => (
           <li key={item.href}>
             <ItemDeBarra item={item} classe="sb-item-inferior" ativo={ativo} aoNavegar={aoNavegar} />

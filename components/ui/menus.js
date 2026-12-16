@@ -4,14 +4,14 @@ export const ITENS_PAIS = [
   { href: "/pais/hoje", rotulo: "Hoje", icone: "agenda" },
   { href: "/pais/necessidades", rotulo: "Necessidades", icone: "pedidos" },
   { href: "/pais/criancas", rotulo: "Crianças", icone: "crianca" },
-  { href: "/pais/avisos", rotulo: "Avisos", icone: "sino" },
+  { href: "/pais/avisos", rotulo: "Avisos", icone: "sino", contadorRotulo: "não lidos" },
 ];
 
 export const ITENS_CUIDADOR = [
   { href: "/cuidador/turma", rotulo: "Turma", icone: "turma" },
   { href: "/cuidador/agora", rotulo: "Agora", icone: "relogio" },
   { href: "/cuidador/registrar", rotulo: "Registrar", icone: "mais" },
-  { href: "/cuidador/avisos", rotulo: "Avisos", icone: "sino" },
+  { href: "/cuidador/avisos", rotulo: "Avisos", icone: "sino", contadorRotulo: "não lidos" },
 ];
 
 export const ITENS_COORDENACAO = [

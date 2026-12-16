@@ -1,12 +1,13 @@
 import Icone from "./Icone";
 
 /**
- * Mostra a mensagem de um ErroApi (lib/exemplos/erro.js) sem depender dele: usa `erro.mensagem`
- * ou, para um Error comum, `erro.message`. Também aceita `mensagem` direta.
+ * Mostra a mensagem de um ErroApi (lib/exemplos/erro.js) sem depender dele: usa `erro.mensagem`.
+ * Qualquer outro erro mostra um texto genérico. Também aceita `mensagem` direta.
  * tipo: "erro" (role="alert") ou "aviso" (role="status", para avisos como horarios_ignorados).
  */
 export default function MensagemErro({ erro, mensagem, tipo = "erro", aoTentarDeNovo, children, className = "", id }) {
-  const texto = mensagem || erro?.mensagem || erro?.message || (erro ? "Algo deu errado. Tente de novo." : null);
+  // Só mostra o texto de um ErroApi (tem `codigo`). Outros erros (TypeError, rede) viram uma frase genérica.
+  const texto = mensagem || erro?.mensagem || (erro ? "Algo deu errado. Tente de novo." : null);
   if (!texto && !children) return null;
   const aviso = tipo === "aviso";
   return (
@@ -21,7 +22,7 @@ export default function MensagemErro({ erro, mensagem, tipo = "erro", aoTentarDe
         {texto && <p>{texto}</p>}
         {children}
         {aoTentarDeNovo && (
-          <button type="button" className="sb-botao sb-botao--secundario" onClick={aoTentarDeNovo}>
+          <button type="button" className="sb-botao" onClick={aoTentarDeNovo}>
             Tentar de novo
           </button>
         )}

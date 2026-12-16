@@ -32,7 +32,7 @@ export default function ItemDeBarra({ item, classe, ativo, aoNavegar, exato, com
       {temContador && (
         <span className="sb-contador">
           <span aria-hidden="true">{item.contador}</span>
-          <span className="sb-so-leitor">{`, ${item.contador} ${item.contador === 1 ? "pendente" : "pendentes"}`}</span>
+          <span className="sb-so-leitor">{`, ${item.contador} ${item.contadorRotulo ?? (item.contador === 1 ? "pendente" : "pendentes")}`}</span>
         </span>
       )}
     </Link>

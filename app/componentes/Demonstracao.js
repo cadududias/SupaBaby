@@ -4,6 +4,7 @@ import { useState } from "react";
 import BarraInferior from "@/components/ui/BarraInferior";
 import BarraLateral from "@/components/ui/BarraLateral";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
+import Cabecalho from "@/components/ui/Cabecalho";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import Categoria, { CATEGORIAS } from "@/components/ui/Categoria";
@@ -50,6 +51,7 @@ export default function Demonstracao() {
   return (
     <div className={lateral ? "sb-com-barra-lateral" : "sb-com-barra-inferior"}>
       <a className="sb-pular" href="#conteudo">Pular para o conteúdo</a>
+      {!lateral && <Cabecalho acoes={<BotaoAdesivo variante="discreto" icone="sair">Sair</BotaoAdesivo>} />}
       {lateral && (
         <BarraLateral
           itens={atual.itens}
@@ -142,7 +144,7 @@ export default function Demonstracao() {
 
         <section className="sb-demo-secao sb-entra" style={{ "--i": 6 }} aria-labelledby="t-deslizar">
           <h2 id="t-deslizar">Arrastar para confirmar</h2>
-          <p>Arraste o botão até o fim. No teclado: Tab até o botão e Enter, ou setas para avançar.</p>
+          <p>Arraste o botão até o fim. No teclado: Tab até o botão e Enter, ou setas para avançar. Com leitor de tela, ative o botão.</p>
           <div className="sb-demo-grade sb-demo-grade--2">
             <ConfirmarDeslizando
               rotulo="Arraste para dar a medicação"

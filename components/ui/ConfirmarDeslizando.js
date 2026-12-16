@@ -98,10 +98,18 @@ export default function ConfirmarDeslizando({
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
+    // A fração final sai da posição do ponteiro ao soltar (o estado do render pode estar atrasado).
+    const final = Math.min(1, Math.max(0, a.f0 + (e.clientX - a.x0) / espaco()));
     const dt = Math.max(1, performance.now() - a.t0);
     const velocidade = ((e.clientX - a.x0) / dt) * 1000; // px/s
-    if (fracao >= LIMIAR || velocidade >= 700) confirmar();
+    // Um arremesso rápido só vale a partir da metade do trajeto: nada de toque acidental em medicação.
+    if (final >= LIMIAR || (velocidade >= 700 && final >= 0.5)) confirmar();
     else voltar();
+  }
+
+  // Clique sem arrasto (detail 0: teclado ou leitor de tela com toque duplo) confirma, para quem não consegue arrastar.
+  function aoClicar(e) {
+    if (e.detail === 0) confirmar();
   }
 
   function aoTeclar(e) {
@@ -141,20 +149,21 @@ export default function ConfirmarDeslizando({
     <div className={classes}>
       <div className="sb-deslizar__trilho" ref={trilho}>
         <span className="sb-deslizar__preenchimento" style={{ width: feito ? "100%" : x > 0 ? `${x + 30}px` : 0 }} />
-        <span className="sb-deslizar__rotulo">{feito ? rotuloConfirmado : rotulo}</span>
+        <span className="sb-deslizar__rotulo">{feito ? rotuloConfirmado : fase === "enviando" ? "Enviando…" : rotulo}</span>
         <button
           ref={botao}
           type="button"
           className="sb-deslizar__botao"
-          style={{ transform: feito ? `translateX(${espaco()}px)` : `translateX(${x}px)` }}
+          style={{ transform: feito ? "none" : `translateX(${x}px)` }}
           disabled={desabilitado}
           aria-disabled={feito || desabilitado ? true : undefined}
-          aria-label={feito ? rotuloConfirmado : `${rotulo}: arraste, use as setas ou tecle Enter`}
+          aria-label={feito ? rotuloConfirmado : `${rotulo}: arraste ou ative o botão`}
           onPointerDown={aoPressionar}
           onPointerMove={aoMover}
           onPointerUp={aoSoltar}
           onPointerCancel={aoSoltar}
           onKeyDown={aoTeclar}
+          onClick={aoClicar}
         >
           {fase === "enviando" ? <Icone nome="relogio" tamanho={24} className="sb-giro" /> : <Icone nome={feito ? "visto" : "direita"} tamanho={24} />}
         </button>

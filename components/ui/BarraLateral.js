@@ -10,10 +10,10 @@ export default function BarraLateral({ itens, ativo, aoNavegar, rodape, rotulo =
   return (
     <aside className="sb-barra-lateral">
       <div className="sb-barra-lateral__marca">
-        <img src="/marca.svg" alt="SupaBaby" />
+        <img src="/marca.svg" alt="SupaBaby" width="161" height="34" />
       </div>
       <nav aria-label={rotulo}>
-        <ul>
+        <ul role="list">
           {itens.map((item) => (
             <li key={item.href}>
               <ItemDeBarra item={item} classe="sb-item-lateral" ativo={ativo} aoNavegar={aoNavegar} exato={item.href === "/coordenacao"} />

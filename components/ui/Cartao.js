@@ -20,7 +20,7 @@ export default function Cartao({
   const idTitulo = useId();
   const classes = ["sb-cartao", destaque && `sb-cartao--${destaque}`, className].filter(Boolean).join(" ");
   return (
-    <Tag className={classes} aria-labelledby={titulo ? idTitulo : undefined} {...resto}>
+    <Tag className={classes} aria-labelledby={titulo && Tag === "section" ? idTitulo : undefined} {...resto}>
       {(titulo || acoes) && (
         <div className="sb-cartao__cabeca">
           {titulo && <Titulo id={idTitulo}>{titulo}</Titulo>}
