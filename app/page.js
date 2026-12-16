@@ -1,9 +1,23 @@
-// Página inicial provisória da base. A partir do merge, só o Grégori (Doc 3) edita.
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { buscarMe } from "@/lib/exemplos/api";
+import Carregando from "@/components/ui/Carregando";
+import { destinoDe } from "@/components/acesso/destino";
+
+// "/" manda cada pessoa para o lugar certo conforme a sessão (RF01).
 export default function Inicio() {
+  const router = useRouter();
+  useEffect(() => {
+    buscarMe().then(
+      (me) => router.replace(destinoDe(me)),
+      () => router.replace("/entrar"),
+    );
+  }, [router]);
   return (
-    <main style={{ padding: 32 }}>
-      <h1 style={{ fontFamily: "var(--sb-titulo)" }}>SupaBaby</h1>
-      <p>Base do projeto pronta. As telas chegam com o Doc 3.</p>
+    <main className="sb-pagina">
+      <Carregando rotulo="Abrindo o SupaBaby…" bloco />
     </main>
   );
 }
