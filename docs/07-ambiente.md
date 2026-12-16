@@ -78,7 +78,14 @@ inteiro em uma consulta nova e clique em **Run**. Siga a ordem.
    [db/agendamentos.sql](../db/agendamentos.sql). Confira com
    `select jobname, schedule, active from cron.job;`. Procure
    `gerar-recorrencias` às 03:05 UTC e `alertas-de-horario` a cada minuto.
-6. Rode [db/realtime.sql](../db/realtime.sql) para publicar as notificações no Realtime.
+6. Rode [db/realtime.sql](../db/realtime.sql). A publicação `supabase_realtime`
+   deve emitir somente `INSERT`. A configuração vale para todas as tabelas da
+   publicação. Se a mudança afetar outras tabelas ou schemas, o script para
+   antes de alterar a configuração.
+
+Se o seu projeto de desenvolvimento já usa a versão anterior da PR, reaplique
+apenas [db/agendamentos.sql](../db/agendamentos.sql) e [db/realtime.sql](../db/realtime.sql).
+Mantenha a carga inicial e os usuários existentes.
 
 ## 6. Confira o resultado
 
@@ -88,8 +95,10 @@ com `rollback`. Se o editor ocultar os avisos, confira se a execução terminou
 sem erros. Uma falha interrompe a execução com `FALHOU` e o motivo.
 
 **Anexos.** Use um PDF fictício de até 5 MB. Troque o caminho no comando.
-Marcos deve enviar e baixar o arquivo do Theo. Joana deve receber bloqueio
-no download e no envio. Cada execução deixa um novo PDF no bucket.
+Marcos deve enviar e baixar o arquivo do Theo. Joana deve fazer o mesmo
+na pasta da Alice. Depois, o Storage deve bloquear o download e o envio de
+Joana na pasta do Theo. Uma sessão inválida faz o teste falhar. Cada execução
+bem-sucedida deixa duas cópias do PDF no bucket.
 
 ```sh
 node --env-file=.env.local scripts/testar-storage.mjs caminho/teste.pdf
@@ -97,9 +106,21 @@ node --env-file=.env.local scripts/testar-storage.mjs caminho/teste.pdf
 
 **Alertas.** Execute o bloco de teste comentado no fim de
 [db/agendamentos.sql](../db/agendamentos.sql), sem os delimitadores
-`/*` e `*/`. A segunda chamada de cada função deve devolver zero.
+`/*` e `*/`. O teste cria quatro horários da Alice dentro da janela do
+agendador. Ana deve receber um aviso de proximidade e um de atraso. Os dois
+horários cobertos por ausências ficam sem aviso. O teste confere também se
+a segunda chamada de cada função devolve zero e desfaz os dados com `rollback`.
 
-**Realtime.** Abra dois terminais, um para cada comando.
+**Realtime.** Confira a publicação no SQL Editor. Somente `pubinsert` deve ser
+verdadeiro. O Realtime [não aplica o RLS aos eventos de exclusão](https://supabase.com/docs/guides/realtime/postgres-changes#receive-old-records),
+que podem expor o ID do aviso a outros usuários.
+
+```sql
+select pubinsert, pubupdate, pubdelete, pubtruncate
+from pg_publication where pubname = 'supabase_realtime';
+```
+
+Abra dois terminais, um para cada comando.
 
 ```sh
 node --env-file=.env.local scripts/ouvir-notificacoes.mjs joana@supababy.test
