@@ -157,12 +157,14 @@ select c.id, u.id, 'alimentacao', 'normal', 'Mamadeira de fórmula extensamente 
 from criancas c, usuarios u, hoje h
 where c.nome = 'Alice Lima' and u.nome = 'Joana Lima';
 
+-- Após configurar o Storage, rode scripts/preparar-anexos-exemplo.mjs para os dois PDFs.
 -- Recorrência do Theo: antibiótico às 8h e às 16h, por 7 dias (RF16 e RF17).
 -- Os horários que caem na ausência abaixo aparecem como suspensos (RF22).
 insert into recorrencias (crianca_id, criada_por, categoria, prioridade, descricao,
                           medicamento, dose, receita_path, horarios, dias_semana, data_inicio, data_fim)
 select c.id, u.id, 'medicacao', 'alta', 'Antibiótico para otite',
-       'Amoxicilina 250 mg/5 ml', '5 ml', 'receitas/theo-amoxicilina.pdf',
+       'Amoxicilina 250 mg/5 ml', '5 ml',
+       format('criancas/%s/receita/fdddda29-cc84-4917-b24f-0e83c88804ac-receita-exemplo.pdf', c.id),
        array[time '08:00', time '16:00'], array[1, 2, 3, 4, 5, 6, 7]::smallint[], h.dia, h.dia + 6
 from criancas c, usuarios u, hoje h
 where c.nome = 'Theo Oliveira' and u.nome = 'Marcos Oliveira';
@@ -196,7 +198,7 @@ insert into ausencias (crianca_id, registrada_por, motivo, inicio, fim, atestado
 select c.id, u.id, 'Febre e otite; em tratamento em casa',
        h.dia::timestamp at time zone 'America/Sao_Paulo',
        (h.dia + 2)::timestamp at time zone 'America/Sao_Paulo',
-       'atestados/theo-otite.pdf'
+       format('criancas/%s/atestado/6b6d0c87-daac-4b36-b4ec-dde5fd2021de-atestado-exemplo.pdf', c.id)
 from criancas c, usuarios u, hoje h
 where c.nome = 'Theo Oliveira' and u.nome = 'Marcos Oliveira';
 
