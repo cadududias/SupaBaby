@@ -69,7 +69,7 @@ Regras que valem para todos:
 | Quem baixa | Quem pode ver a criança (`posso_ver_crianca`) |
 | Alterar ou apagar | Ninguém pelo app |
 
-Se o bucket ainda não existir no seu projeto de desenvolvimento, crie pelo painel: Storage, New bucket, nome `anexos`, privado. O SQL oficial é do Doc 1 (`db/storage.sql`).
+O SQL oficial é do Doc 1 (`db/storage.sql`). Enquanto ele não está na `main`, quem precisa testar anexos no próprio projeto de desenvolvimento cria o bucket e duas políticas provisórias, como no passo 3 da Parte A do [Doc 2](tarefas/Doc%202.md). Elas nunca vão para o Git.
 
 ### 4.2 Alerta de horário (Doc 1)
 

@@ -31,7 +31,16 @@ Grégori (Doc 1) e Eduardo (Doc 3) trabalham ao mesmo tempo que você, em outros
    2. No SQL Editor, rode `db/schema.sql`.
    3. Em Authentication > Users, crie os 9 usuários listados no topo de `db/dados.sql`, com "Auto Confirm User" e uma senha de teste sua.
    4. Rode `db/dados.sql`.
-   5. Em Storage, crie um bucket privado chamado `anexos`. O SQL oficial do Storage é do Grégori, e este bucket serve só para você testar.
+   5. Para testar anexos, crie em Storage um bucket privado chamado `anexos` e rode no SQL Editor do **seu** projeto estas duas políticas provisórias (não vão para o Git):
+
+      ```sql
+      create policy "dev: autenticado envia anexos" on storage.objects
+        for insert to authenticated with check (bucket_id = 'anexos');
+      create policy "dev: autenticado lê anexos" on storage.objects
+        for select to authenticated using (bucket_id = 'anexos');
+      ```
+
+      Sem políticas, o Storage recusa todo envio. Elas são mais abertas que as oficiais: depois que o `db/storage.sql` do Grégori entrar na `main`, apague as duas (`drop policy`) e rode o `db/storage.sql` no seu projeto.
    6. Copie `.env.example` para `.env.local` e preencha com a URL, a anon key e a service_role key do **seu** projeto.
 4. Abra o Claude Code na raiz do repositório e escolha um dos dois jeitos:
    - **Tudo de uma vez:** `Leia docs/tarefas/Doc 2.md e execute a Parte B, card por card, na ordem. Confira o "pronto quando" de cada card antes de seguir.`
@@ -103,11 +112,11 @@ Você é dev do projeto SupaBaby (Next.js 16 com App Router e Supabase). Trabalh
 
 ### B.3 Como testar as rotas sem tela
 
-As telas são do Eduardo e só se ligam à API na Fase 2. Para testar com sessão, crie `app/api/_dev/entrar/route.js`. Esse arquivo é seu, porque fica dentro de `app/api/`.
+As telas são do Eduardo e só se ligam à API na Fase 2. Para testar com sessão, crie `app/api/dev/entrar/route.js`. Esse arquivo é seu, porque fica dentro de `app/api/`. Não use pasta com `_` no começo: o App Router ignora pastas privadas (`_pasta`) e a rota daria 404.
 
-- `POST /api/_dev/entrar` com `{ email, senha }` chama `supabase.auth.signInWithPassword` com o cliente do servidor e grava o cookie de sessão.
+- `POST /api/dev/entrar` com `{ email, senha }` chama `supabase.auth.signInWithPassword` com o cliente do servidor e grava o cookie de sessão.
 - A rota só funciona com `process.env.NODE_ENV === "development"`. Em qualquer outro ambiente, devolve 404.
-- Teste com `curl -c cookies.txt -b cookies.txt`.
+- Teste com `curl.exe -c cookies.txt -b cookies.txt`. No Windows, escreva `curl.exe`: no PowerShell, `curl` é outro comando e não aceita `-c` e `-b`.
 - Acrescente `cookies.txt` ao seu `.git/info/exclude`. Esse arquivo fica só na sua máquina, e o `.gitignore` é da base.
 
 ### B.4 Cards
@@ -177,11 +186,11 @@ O que fazer:
 2. app/api/me/route.js: GET com sessão, SEM exigir aprovação. Devolve
    200 {id,nome,papel,status_cadastro} ou 200 null quando o usuário não
    tem linha em usuarios.
-3. app/api/_dev/entrar/route.js, como em "B.3" do Doc 2 (só em
+3. app/api/dev/entrar/route.js, como em "B.3" do Doc 2 (só em
    development).
 
 Como testar:
-- curl http://localhost:3000/api/me sem cookie: 401 SEM_SESSAO.
+- curl.exe http://localhost:3000/api/me sem cookie: 401 SEM_SESSAO.
 - Entrar como rafael@supababy.test pela rota de dev e chamar /api/me:
   status_cadastro "pendente".
 - Entrar como joana@supababy.test: papel "pais", "aprovado".
@@ -190,7 +199,7 @@ Regras:
 - Use criarClienteServidor(); nunca a chave de serviço aqui.
 - Crie e edite só arquivos em lib/api/ e app/api/.
 
-Entregue os arquivos completos e os comandos curl de teste.
+Entregue os arquivos completos e os comandos curl.exe de teste.
 ```
 
 #### T10 · `/api/pedidos-cadastro`, `/api/turmas` e `/api/cuidadores`
@@ -241,7 +250,7 @@ Rotas (arquivos em app/api/):
   sessão. Insere em cuidadores_turmas e, se já existir, devolve 200 do
   mesmo jeito. Cuidador ou turma inexistente vira 404.
 
-Como testar: os casos do "pronto quando", com curl e a rota de dev.
+Como testar: os casos do "pronto quando", com curl.exe e a rota de dev.
 
 Regras:
 - criarClienteAdmin() só em POST /api/cuidadores.
@@ -459,7 +468,7 @@ Entregue os arquivos completos e os comandos de teste.
 
    ```bash
    git push -u origin doc-2/regras-e-api
-   gh pr create --base main --head doc-2/regras-e-api --title "Doc 2 · Regras de negócio e API (T08 a T14)" --body "Cards T08 a T14 do quadro (docs/06-tasks.md). Arquivos: lib/regras.js, testes/regras.test.js, lib/api/ e app/api/. Como testar: npm test (25 casos) e as rotas com curl, como descrito em docs/tarefas/Doc 2.md."
+   gh pr create --base main --head doc-2/regras-e-api --title "Doc 2 · Regras de negócio e API (T08 a T14)" --body "Cards T08 a T14 do quadro (docs/06-tasks.md). Arquivos: lib/regras.js, testes/regras.test.js, lib/api/ e app/api/. Como testar: npm test (25 casos) e as rotas com curl.exe, como descrito em docs/tarefas/Doc 2.md."
    ```
 
 5. No quadro, mova T08 a T14 para **Revisão**. Depois do merge, marque **Feita**.
