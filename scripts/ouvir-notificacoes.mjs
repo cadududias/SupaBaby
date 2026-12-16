@@ -24,7 +24,7 @@ async function ouvir() {
     .on('postgres_changes', {
       event: 'INSERT', schema: 'public', table: 'notificacoes',
     }, ({ new: aviso }) => {
-      console.log(aviso.tipo, aviso.criada_em, 'aviso', aviso.id)
+      console.log(aviso.tipo, aviso.criada_em, 'aviso', aviso.id, 'ocorrencia_id', aviso.ocorrencia_id ?? '-')
     })
 
   let encerrando = false

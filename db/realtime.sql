@@ -26,14 +26,21 @@ begin
 end $$;
 
 -- Em dois terminais, execute scripts/ouvir-notificacoes.mjs com Joana e Marcos.
--- Quando os dois estiverem inscritos, execute só o INSERT abaixo no projeto de
--- desenvolvimento. O aviso da Alice deve chegar à Joana e não ao Marcos.
+-- Quando os dois estiverem inscritos, execute o bloco abaixo em desenvolvimento.
+-- Compare ocorrencia_id com a saída de cada terminal. Joana recebe só Alice,
+-- Marcos recebe só Theo. O id da notificação é independente.
 /*
-insert into public.ocorrencias (crianca_id, registrada_por, tipo, descricao)
-select c.id, u.id, 'teste', 'Teste do Realtime da Alice'
-from public.criancas c
-join public.cuidadores_turmas ct on ct.turma_id = c.turma_id
-join auth.users u on u.id = ct.cuidador_id
-where c.nome = 'Alice Lima' and u.email = 'ana@supababy.test'
-returning id;
+with exemplos(crianca, cuidador) as (
+  values ('Alice Lima', 'ana@supababy.test'), ('Theo Oliveira', 'bia@supababy.test')
+), inseridas as (
+  insert into public.ocorrencias (crianca_id, registrada_por, tipo, descricao)
+  select c.id, u.id, 'teste', 'Teste de entrega Realtime'
+  from exemplos e
+  join public.criancas c on c.nome = e.crianca
+  join auth.users u on u.email = e.cuidador
+  join public.cuidadores_turmas ct on ct.turma_id = c.turma_id and ct.cuidador_id = u.id
+  returning id, crianca_id
+)
+select c.nome, i.id as ocorrencia_id
+from inseridas i join public.criancas c on c.id = i.crianca_id;
 */
