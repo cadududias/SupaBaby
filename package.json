@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test testes/"
+    "test": "node --test"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
