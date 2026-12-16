@@ -288,6 +288,7 @@ function loginPage() {
     </section></main>`;
 }
 function render() {
+  beforeRender();
   document.title='SupaBaby · '+(user()?pages[ui.page][1]:'Entrar');
   if (!user()) {app.innerHTML=loginPage();afterRender();return;}
   generate(today());
@@ -325,5 +326,5 @@ function toast(message) {
   const box=document.querySelector('#toast');
   box.textContent=message;
   clearTimeout(toast.timer);
-  toast.timer=setTimeout(()=>box.textContent='',3200);
+  toast.timer=setTimeout(()=>hideToast(box),3200);
 }
