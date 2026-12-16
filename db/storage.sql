@@ -3,6 +3,8 @@
 -- Responsáveis enviam. Quem vê a criança pode baixar. Sem alteração ou exclusão pelo app.
 
 begin;
+-- As funções de RLS ficam em supababy_privado após seguranca.sql.
+set local search_path = pg_catalog, supababy_privado, public, pg_temp;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('anexos', 'anexos', false, 5242880, array['application/pdf', 'image/jpeg', 'image/png'])
@@ -35,7 +37,7 @@ drop policy if exists "responsáveis enviam anexos" on storage.objects;
 create policy "responsáveis enviam anexos" on storage.objects
   for insert to authenticated with check (
     bucket_id = 'anexos'
-    and public.sou_responsavel(public.crianca_do_anexo(name))
+    and sou_responsavel(public.crianca_do_anexo(name))
   );
 
 drop policy if exists "quem vê a criança lê anexos" on storage.objects;
@@ -44,7 +46,7 @@ create policy "quem vê a criança lê anexos" on storage.objects
     bucket_id = 'anexos'
     -- O coordenador passa em posso_ver_crianca mesmo com ID nulo.
     and public.crianca_do_anexo(name) is not null
-    and public.posso_ver_crianca(public.crianca_do_anexo(name))
+    and posso_ver_crianca(public.crianca_do_anexo(name))
   );
 
 commit;

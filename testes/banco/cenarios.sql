@@ -4,6 +4,7 @@
 
 -- 1. RF02 e RF05
 begin;
+set local search_path = pg_catalog, supababy_privado, public, pg_temp;
 do $$
 declare
   carla uuid := (select id from auth.users where email = 'carla@supababy.test');
@@ -11,7 +12,7 @@ begin
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', carla, 'role', 'authenticated')::text, true);
   if carla is null or auth.uid() is distinct from carla
-     or public.meu_papel() is distinct from 'cuidador'
+     or meu_papel() is distinct from 'cuidador'
      or exists (select from public.cuidadores_turmas where cuidador_id = carla) then
     raise exception 'esperava uma cuidadora aprovada sem turma';
   end if;
