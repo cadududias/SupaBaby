@@ -54,12 +54,21 @@ Nunca dê o prefixo `NEXT_PUBLIC_` à chave administrativa ou às senhas.
 Use `git status --short` e confira que os arquivos locais não aparecem.
 Reinicie o servidor depois de mudar as variáveis.
 
+Se as contas tiverem senhas individuais, os scripts de anexos e Realtime
+aceitam um segundo arquivo local com uma linha por conta no formato
+`email=senha`. Acrescente `--env-file=.env.supababy.local` logo depois de
+`--env-file=.env.local`. A senha individual prevalece para a respectiva conta.
+Mantenha ambos os arquivos fora do Git.
+
 ## 5. Prepare o banco vazio
 
 Abra o **SQL Editor** do seu projeto. Para cada arquivo SQL, cole o conteúdo
 inteiro em uma consulta nova e clique em **Run**. Siga a ordem.
 
-1. Rode [db/schema.sql](../db/schema.sql) uma vez. Ele cria as tabelas, as funções e as permissões.
+1. Rode [db/schema.sql](../db/schema.sql) uma vez. Em seguida, rode
+   [db/seguranca.sql](../db/seguranca.sql). Mantenha `supababy_privado` fora
+   dos schemas expostos na Data API. As duas RPCs de cadastro continuam em
+   `public` com os mesmos argumentos.
 2. No terminal, na raiz do repositório, rode o script duas vezes.
 
    ```sh
@@ -73,7 +82,13 @@ inteiro em uma consulta nova e clique em **Run**. Siga a ordem.
    `select count(*) from public.usuarios;` devolve 9. Os exemplos de rotina
    usam o horário de São Paulo. Se rodar antes das 11h, alguns horários serão futuros.
 4. Rode [db/storage.sql](../db/storage.sql). No Storage, confira o bucket
-   privado `anexos`, com limite de 5 MB para PDF, JPEG e PNG.
+   privado `anexos`, com limite de 5 MB para PDF, JPEG e PNG. Envie os dois
+   PDFs fictícios com a sessão de Marcos. O script também confere o download
+   e pode ser repetido sem substituir os arquivos.
+
+   ```sh
+   node --env-file=.env.local scripts/preparar-anexos-exemplo.mjs
+   ```
 5. Ative **pg_cron** em **Database → Extensions** e rode
    [db/agendamentos.sql](../db/agendamentos.sql). Confira com
    `select jobname, schedule, active from cron.job;`. Procure
@@ -83,16 +98,31 @@ inteiro em uma consulta nova e clique em **Run**. Siga a ordem.
    publicação. Se a mudança afetar outras tabelas ou schemas, o script para
    antes de alterar a configuração.
 
-Se o seu projeto de desenvolvimento já usa a versão anterior da PR, reaplique
-apenas [db/agendamentos.sql](../db/agendamentos.sql) e [db/realtime.sql](../db/realtime.sql).
-Mantenha a carga inicial e os usuários existentes.
+### Atualizar um projeto de desenvolvimento da versão anterior
+
+Preserve os usuários e a carga inicial. Não repita `schema.sql` nem `dados.sql`.
+
+1. Se a carga ainda usa os caminhos antigos do Theo, execute o comando do passo 4
+   e depois [db/corrigir-anexos-exemplo.sql](../db/corrigir-anexos-exemplo.sql).
+   A correção exige os dois PDFs no bucket, preserva os horários e interrompe a
+   atualização se a receita antiga já tiver desfechos. Use somente com a carga fictícia.
+2. Rode [db/seguranca.sql](../db/seguranca.sql),
+   [db/agendamentos.sql](../db/agendamentos.sql) e [db/realtime.sql](../db/realtime.sql).
+   As políticas de Storage já existentes acompanham a mudança de schema das funções.
+
+No plano Free, o painel pode indicar que a proteção contra senhas vazadas está
+desativada. [O recurso exige o plano Pro ou superior](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
 ## 6. Confira o resultado
 
-**Banco.** Rode [testes/banco/cenarios.sql](../testes/banco/cenarios.sql)
-inteiro. São sete cenários. Cada um emite um aviso `ok` e desfaz suas alterações
-com `rollback`. Se o editor ocultar os avisos, confira se a execução terminou
-sem erros. Uma falha interrompe a execução com `FALHOU` e o motivo.
+**Testes locais.** Rode `npm test` na raiz. O Node descobre os arquivos
+de teste automaticamente. Os casos de Storage simulam as respostas do SDK.
+
+**Banco.** No SQL Editor, execute [testes/banco/cenarios.sql](../testes/banco/cenarios.sql)
+e [testes/banco/seguranca.sql](../testes/banco/seguranca.sql) em consultas separadas.
+O primeiro cobre sete cenários. O segundo verifica as permissões e a aprovação
+do cadastro. Ambos desfazem as gravações com `rollback`. Se o editor ocultar os
+avisos `ok`, confira se a execução terminou sem erros.
 
 **Anexos.** Use um PDF fictício de até 5 MB. Troque o caminho no comando.
 Marcos deve enviar e baixar o arquivo do Theo. Joana deve fazer o mesmo
@@ -101,7 +131,7 @@ Joana na pasta do Theo. Uma sessão inválida faz o teste falhar. Cada execuçã
 bem-sucedida deixa duas cópias do PDF no bucket.
 
 ```sh
-node --env-file=.env.local scripts/testar-storage.mjs caminho/teste.pdf
+node --env-file=.env.local scripts/testar-storage.mjs scripts/exemplos/receita-exemplo.pdf
 ```
 
 **Alertas.** Execute o bloco de teste comentado no fim de
@@ -127,16 +157,12 @@ node --env-file=.env.local scripts/ouvir-notificacoes.mjs joana@supababy.test
 node --env-file=.env.local scripts/ouvir-notificacoes.mjs marcos@supababy.test
 ```
 
-Espere as duas mensagens “Ouvindo”. No SQL Editor do seu projeto de
-desenvolvimento, execute o exemplo de `insert` comentado no fim de
-[db/realtime.sql](../db/realtime.sql). Ele grava uma ocorrência da Alice.
-Só Joana deve receber esse evento entre os dois terminais. Encerre com Ctrl+C.
-
-Se os logins já tiverem senhas individuais, os testes de Storage e Realtime
-aceitam um segundo arquivo local com uma linha por conta no formato
-`email=senha`. Acrescente `--env-file=.env.supababy.local` logo depois de
-`--env-file=.env.local`. A senha individual prevalece para a respectiva conta.
-Mantenha ambos os arquivos fora do Git.
+Espere as duas mensagens “Ouvindo”. No SQL Editor do projeto de desenvolvimento,
+execute o bloco comentado no fim de [db/realtime.sql](../db/realtime.sql).
+Ele grava duas ocorrências de teste. Confira se voltaram duas linhas e compare
+o campo `ocorrencia_id` com cada terminal. Joana deve receber somente a ocorrência
+da Alice e Marcos somente a do Theo. O campo `aviso` identifica a notificação.
+Encerre os dois terminais com Ctrl+C.
 
 ## 7. Inicie o app
 
