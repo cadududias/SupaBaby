@@ -2,12 +2,12 @@ import Cartao from "@/components/ui/Cartao";
 import Categoria, { CATEGORIAS } from "@/components/ui/Categoria";
 import Icone from "@/components/ui/Icone";
 import Pilula from "@/components/ui/Pilula";
-import { horaSP } from "@/lib/exemplos/regras-exemplo";
+import { horaSP } from "@/lib/exemplos/tempo";
 import { TIPOS, lerNecessidade, lerOcorrencia } from "./eventos";
 
 function Bolinha({ evento }) {
   if (evento.tipo === "necessidade") {
-    const { categoria } = lerNecessidade(evento.resumo);
+    const { categoria } = evento.necessidade ?? lerNecessidade(evento.resumo);
     return <Categoria categoria={categoria} />;
   }
   const t = TIPOS[evento.tipo] ?? TIPOS.necessidade;
@@ -21,7 +21,7 @@ function Bolinha({ evento }) {
 function Corpo({ evento }) {
   const t = TIPOS[evento.tipo] ?? { rotulo: "Registro" };
   if (evento.tipo === "necessidade") {
-    const n = lerNecessidade(evento.resumo);
+    const n = evento.necessidade ?? lerNecessidade(evento.resumo);
     return (
       <>
         <p className="sb-evento__titulo">{n.categoria ? CATEGORIAS[n.categoria].rotulo : t.rotulo}</p>

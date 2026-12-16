@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { entrar } from "@/lib/exemplos/sessao";
-import { buscarMe } from "@/lib/exemplos/api";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import MensagemErro from "@/components/ui/MensagemErro";
 import { destinoDe } from "@/components/acesso/destino";
@@ -29,8 +28,7 @@ export default function Entrar() {
     setErro(null);
     setEnviando(true);
     try {
-      await entrar(email, senha);
-      const destino = destinoDe(await buscarMe());
+      const destino = destinoDe(await entrar(email, senha));
       if (vivo.current) router.replace(destino);
     } catch (err) {
       setErro(err);
@@ -68,7 +66,6 @@ export default function Entrar() {
           {enviando ? "Entrando…" : "Entrar"}
         </BotaoAdesivo>
         <BotaoAdesivo href="/pedir-cadastro" bloco>Pedir cadastro</BotaoAdesivo>
-        <small>Nesta fase de testes, use um e-mail @supababy.test e a senha demo.</small>
       </form>
     </main>
   );

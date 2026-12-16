@@ -5,9 +5,10 @@ import { useSearchParams } from "next/navigation";
 import {
   agora, alterarRecorrencia, listarAusencias, listarCriancas, listarNecessidades, listarRecorrencias,
 } from "@/lib/exemplos/api";
-import { diaSP, ms, somaDias } from "@/lib/exemplos/regras-exemplo";
+import { diaSP, ms, somaDias } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
+import BaixarAnexo from "@/components/ui/BaixarAnexo";
 import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
@@ -308,7 +309,9 @@ export default function Necessidades() {
                         <p>
                           <time dateTime={a.inicio}>{instanteCompleto(a.inicio)}</time> até <time dateTime={a.fim}>{instanteCompleto(a.fim)}</time>
                         </p>
-                        <p className="sb-evento__meta">{a.atestado_path ? "Com atestado" : "Sem atestado"}</p>
+                        {a.atestado_path
+                          ? <BaixarAnexo criancaId={crianca.id} tipo="atestado" registroId={a.id} />
+                          : <p className="sb-evento__meta">Sem atestado</p>}
                       </div>
                     </Cartao>
                   ))}

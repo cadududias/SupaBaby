@@ -1,5 +1,6 @@
 "use client";
 
+import { useAvisos } from "@/components/acesso/avisos";
 import { useEffect, useMemo, useState } from "react";
 import { agora, listarTurmas } from "@/lib/exemplos/api";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
@@ -10,7 +11,7 @@ import Pilula from "@/components/ui/Pilula";
 import { AGORA_ATUALIZA_MS, carregarPainel, ausenteAgora, estadoAgora } from "@/components/cuidador/painel";
 import useCarga from "@/components/pais/useCarga";
 import { idadeTexto, iniciais, primeiroNome } from "@/components/pais/formatar";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP } from "@/lib/exemplos/tempo";
 
 const carregar = async () => {
   const [painel, turmas] = await Promise.all([carregarPainel(), listarTurmas()]);
@@ -20,10 +21,12 @@ const carregar = async () => {
 export default function Turma() {
   const carga = useCarga(carregar, "turma");
   const { recarregar } = carga;
+  useAvisos(recarregar);
   const [relogio, setRelogio] = useState(() => agora());
 
   useEffect(() => {
     const t = setInterval(() => {
+      if (document.hidden) return;
       setRelogio(agora());
       recarregar({ silencioso: true });
     }, AGORA_ATUALIZA_MS);

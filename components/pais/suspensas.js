@@ -1,5 +1,5 @@
 import { listarNecessidades } from "@/lib/exemplos/api";
-import { ms } from "@/lib/exemplos/regras-exemplo";
+import { ms } from "@/lib/exemplos/tempo";
 import { diasDoPeriodo } from "./calendario";
 
 /**

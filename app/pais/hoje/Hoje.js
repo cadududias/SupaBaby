@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { agora, buscarAgenda, listarCriancas } from "@/lib/exemplos/api";
-import { diaSP, horaSP, somaDias } from "@/lib/exemplos/regras-exemplo";
+import { useAvisos } from "@/components/acesso/avisos";
+import { agora, buscarAgenda, listarCriancas, listarNecessidades } from "@/lib/exemplos/api";
+import { diaSP, horaSP, somaDias } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
@@ -16,6 +17,14 @@ import { TIPOS, chaveEvento, lerOcorrencia } from "@/components/pais/eventos";
 import { diaPorExtenso, primeiroNome } from "@/components/pais/formatar";
 
 const ATUALIZA_A_CADA_MS = 20000;
+
+async function carregarAgenda(id, dia) {
+  const [agenda, necessidades] = await Promise.all([buscarAgenda(id, dia), listarNecessidades(id, dia)]);
+  const porId = new Map(necessidades.map(n => [n.id, n]));
+  return agenda.map(evento => evento.tipo === "necessidade"
+    ? { ...evento, necessidade: porId.get(evento.registro_id) }
+    : evento);
+}
 
 export default function Hoje() {
   const params = useSearchParams();
@@ -32,20 +41,23 @@ export default function Hoje() {
   const crianca = lista?.find((c) => c.id === escolhida) ?? lista?.[0] ?? null;
 
   const agenda = useCarga(
-    () => (crianca ? buscarAgenda(crianca.id, diaAtual) : Promise.resolve(null)),
+    () => (crianca ? carregarAgenda(crianca.id, diaAtual) : Promise.resolve(null)),
     `${crianca?.id}|${diaAtual}`,
   );
 
-  // "Ao vivo": reconsulta a agenda de tempos em tempos (no T21 vira o evento do Realtime).
+  // Ocorrências geram avisos imediatos. Os outros eventos da rotina precisam da atualização periódica.
   const { recarregar } = agenda;
   const vivo = modo === "vivo" && crianca && diaAtual === hoje;
+  useAvisos(recarregar, crianca?.id, Boolean(vivo));
   const voltarParaHoje = () => {
     setDia(null);
     setTimeout(() => document.getElementById("titulo-hoje")?.focus(), 0);
   };
   useEffect(() => {
     if (!vivo) return undefined;
-    const t = setInterval(() => recarregar({ silencioso: true }), ATUALIZA_A_CADA_MS);
+    const t = setInterval(() => {
+      if (!document.hidden) recarregar({ silencioso: true });
+    }, ATUALIZA_A_CADA_MS);
     return () => clearInterval(t);
   }, [vivo, recarregar]);
 

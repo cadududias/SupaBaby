@@ -1,0 +1,27 @@
+"use client";
+
+import { useEffect } from "react";
+
+const EVENTO = "supababy:aviso";
+
+export function notificar(aviso) {
+  window.dispatchEvent(new CustomEvent(EVENTO, { detail: aviso }));
+}
+
+// Reconsulta a rota autorizada. Não exibe o conteúdo recebido pelo canal diretamente.
+export function useAvisos(recarregar, criancaId = null, ativo = true) {
+  useEffect(() => {
+    if (!ativo) return;
+    let timer;
+    function atualizar({ detail }) {
+      if (criancaId != null && detail.crianca_id !== criancaId) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => recarregar({ silencioso: true }), 200);
+    }
+    window.addEventListener(EVENTO, atualizar);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(EVENTO, atualizar);
+    };
+  }, [recarregar, criancaId, ativo]);
+}

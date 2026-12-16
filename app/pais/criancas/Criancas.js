@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { agora, cadastrarCrianca, listarCriancas } from "@/lib/exemplos/api";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";

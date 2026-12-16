@@ -1,6 +1,6 @@
-// Horário dos registros do cuidador: sempre o relógio de exemplo, em São Paulo.
+// Horário local da creche em São Paulo.
 import { agora, isoLocalSP } from "@/lib/exemplos/api";
-import { isoSP } from "@/lib/exemplos/regras-exemplo";
+import { isoSP } from "@/lib/exemplos/tempo";
 
 /** "AAAA-MM-DDTHH:mm" de agora, para o valor de um datetime-local. */
 export const agoraLocal = () => isoSP(agora()).slice(0, 16);

@@ -1,6 +1,6 @@
 // Dias da semana, horários e períodos da recorrência e da ausência (docs/05-rotas.md, "Calendário").
 import { agora } from "@/lib/exemplos/api";
-import { diaSP, horaSP, isoLocalSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP, horaSP, isoLocalSP } from "@/lib/exemplos/tempo";
 import { dataBR } from "./formatar";
 
 /** Dias de 1 (segunda) a 7 (domingo), como no contrato. */

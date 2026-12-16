@@ -1,6 +1,6 @@
 // Dados do dia da turma do cuidador: crianças, necessidades de hoje e ausências, e como cada necessidade aparece no alerta (RF20, RF22).
 import { agora, listarAusencias, listarCriancas, listarNecessidades } from "@/lib/exemplos/api";
-import { ANTECEDENCIA_ALERTA_MIN, diaSP, emAusencia, ms, tipoAlerta } from "@/lib/exemplos/regras-exemplo";
+import { ANTECEDENCIA_ALERTA_MIN, diaSP, ms } from "@/lib/exemplos/tempo";
 
 /** Crianças da turma (a API já limita ao vínculo do cuidador), cada uma com as necessidades de hoje e as ausências. */
 export async function carregarPainel() {
@@ -20,14 +20,17 @@ export async function carregarPainel() {
  */
 export function estadoAgora(n, ausencias, relogio = agora()) {
   if (n.situacao !== "pendente") return n.situacao;
-  const alerta = tipoAlerta(n, relogio, ausencias, ANTECEDENCIA_ALERTA_MIN);
-  if (alerta === "necessidade_atrasada") return "atrasada";
-  if (alerta === "necessidade_proxima") return "proxima";
+  // A API já calcula a suspensão na previsão. Também não alertar durante uma ausência atual.
+  if (ausenteAgora(ausencias, relogio)) return "pendente";
+  const restante = ms(n.previsto_para) - ms(relogio);
+  if (restante < 0) return "atrasada";
+  if (restante <= ANTECEDENCIA_ALERTA_MIN * 60000) return "proxima";
   return "pendente";
 }
 
 /** A criança está ausente neste instante (RF22)? */
-export const ausenteAgora = (ausencias, relogio = agora()) => emAusencia(relogio, ausencias);
+export const ausenteAgora = (ausencias, relogio = agora()) =>
+  ausencias.some(a => ms(a.inicio) <= ms(relogio) && ms(relogio) < ms(a.fim));
 
 const GRUPO = { atrasada: 0, proxima: 1, pendente: 2, suspensa: 3, atendida: 4, nao_executada: 4 };
 
@@ -46,5 +49,5 @@ export function listarItens(painel, relogio = agora()) {
   );
 }
 
-/** De quanto em quanto tempo a tela Agora recalcula atrasos e reconsulta a lista (no T21 vira o Realtime). */
+/** O relógio avança mesmo quando não chega nenhum aviso. */
 export const AGORA_ATUALIZA_MS = 20000;

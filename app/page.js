@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { buscarMe } from "@/lib/exemplos/api";
+import { perfilAoEntrar, usuarioAtual } from "@/lib/exemplos/sessao";
 import Carregando from "@/components/ui/Carregando";
 import { destinoDe } from "@/components/acesso/destino";
 
@@ -10,10 +10,12 @@ import { destinoDe } from "@/components/acesso/destino";
 export default function Inicio() {
   const router = useRouter();
   useEffect(() => {
-    buscarMe().then(
-      (me) => router.replace(destinoDe(me)),
-      () => router.replace("/entrar"),
+    let ativo = true;
+    usuarioAtual().then(usuario => ativo && perfilAoEntrar(usuario)).then(
+      (me) => ativo && router.replace(destinoDe(me)),
+      () => ativo && router.replace("/entrar"),
     );
+    return () => { ativo = false; };
   }, [router]);
   return (
     <main className="sb-pagina">

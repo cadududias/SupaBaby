@@ -1,8 +1,9 @@
 "use client";
 
+import { useAvisos } from "@/components/acesso/avisos";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { agora } from "@/lib/exemplos/api";
-import { ANTECEDENCIA_ALERTA_MIN, horaSP } from "@/lib/exemplos/regras-exemplo";
+import { ANTECEDENCIA_ALERTA_MIN, horaSP } from "@/lib/exemplos/tempo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import MensagemErro from "@/components/ui/MensagemErro";
@@ -15,6 +16,7 @@ const TEXTO_CONFIRMADO = { atendida: "marcada como atendida", nao_executada: "ma
 export default function Agora() {
   const painel = useCarga(carregarPainel, "painel");
   const { recarregar, definir } = painel;
+  useAvisos(recarregar);
   const [relogio, setRelogio] = useState(() => agora());
   const [confirmacao, setConfirmacao] = useState("");
   const [conflito, setConflito] = useState(null);
@@ -23,6 +25,7 @@ export default function Agora() {
   // Recalcula atrasos com o relógio e reconsulta a lista de tempos em tempos.
   useEffect(() => {
     const t = setInterval(() => {
+      if (document.hidden) return;
       setRelogio(agora());
       recarregar({ silencioso: true });
     }, AGORA_ATUALIZA_MS);

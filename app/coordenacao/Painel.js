@@ -1,7 +1,7 @@
 "use client";
 
-import { agora, buscarAgenda, listarCriancas, listarNecessidades, listarPedidosCadastro } from "@/lib/exemplos/api";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { agora, buscarAgenda, listarAusencias, listarCriancas, listarNecessidades, listarPedidosCadastro } from "@/lib/exemplos/api";
+import { diaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
@@ -9,17 +9,19 @@ import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
 import useCarga from "@/components/pais/useCarga";
 import { plural } from "@/components/coordenacao/rotulos";
+import { estadoAgora } from "@/components/cuidador/painel";
+import { useAvisos } from "@/components/acesso/avisos";
 
-// Atrasada aqui = pendente com horário já passado (aproximação: o alerta do RF20 também considera ausências em curso).
-// Não há rota agregada: contamos atrasadas e ocorrências do dia criança a criança (a rota real fica para o T21).
 async function carregar() {
   const hoje = diaSP(agora());
   const [pedidos, criancas] = await Promise.all([listarPedidosCadastro({ status: "pendente" }), listarCriancas()]);
   const porCrianca = await Promise.all(
     criancas.map(async (c) => {
-      const [necessidades, agenda] = await Promise.all([listarNecessidades(c.id, hoje), buscarAgenda(c.id, hoje)]);
+      const [necessidades, agenda, ausencias] = await Promise.all([
+        listarNecessidades(c.id, hoje), buscarAgenda(c.id, hoje), listarAusencias(c.id),
+      ]);
       return {
-        atrasadas: necessidades.filter((n) => n.situacao === "pendente" && Date.parse(n.previsto_para) < agora().getTime()).length,
+        atrasadas: necessidades.filter(n => estadoAgora(n, ausencias) === "atrasada").length,
         ocorrencias: agenda.filter((e) => e.tipo === "ocorrencia").length,
       };
     }),
@@ -35,6 +37,7 @@ async function carregar() {
 /** Painel da coordenação: o que precisa de atenção hoje. */
 export default function Painel() {
   const { dados, erro, carregando, recarregar } = useCarga(carregar, "painel");
+  useAvisos(recarregar);
 
   const widgets = dados && [
     { chave: "pedidos", icone: "pedidos", numero: dados.pedidos, rotulo: plural(dados.pedidos, "pedido de cadastro", "pedidos de cadastro"), href: "/coordenacao/pedidos", acao: "Ver pedidos" },

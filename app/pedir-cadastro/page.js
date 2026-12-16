@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { entrar, emailAtual } from "@/lib/exemplos/sessao";
+import { criarLogin, usuarioAtual } from "@/lib/exemplos/sessao";
 import { buscarMe, pedirCadastro } from "@/lib/exemplos/api";
 import { erroApi } from "@/lib/exemplos/erro";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Carregando from "@/components/ui/Carregando";
-import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
 import { soltarConfete } from "@/components/acesso/confete";
 import { destinoDe } from "@/components/acesso/destino";
@@ -16,7 +15,8 @@ export default function PedirCadastro() {
   const router = useRouter();
   const botao = useRef(null);
   const [pronto, setPronto] = useState(false);
-  const [emailSessao, setEmailSessao] = useState(null); // quem já entrou (ex.: Bruno, recusado) não digita e-mail e senha de novo
+  const [emailSessao, setEmailSessao] = useState(null);
+  const [confirmarEmail, setConfirmarEmail] = useState(false);
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
@@ -37,18 +37,14 @@ export default function PedirCadastro() {
 
   useEffect(() => {
     let ativo = true;
-    const atual = emailAtual();
-    if (!atual) return setPronto(true);
-    buscarMe().then(
-      (me) => {
-        if (!ativo) return;
-        if (me && me.status_cadastro !== "recusado") return router.replace(destinoDe(me));
-        setEmailSessao(atual);
-        if (me) setNome(me.nome);
-        setPronto(true);
-      },
-      () => ativo && setPronto(true),
-    );
+    usuarioAtual().then(async usuario => {
+      if (!ativo || !usuario) return;
+      const me = await buscarMe();
+      if (!ativo) return;
+      if (me && me.status_cadastro !== "recusado") return router.replace(destinoDe(me));
+      setEmailSessao(usuario.email);
+      if (me) setNome(me.nome);
+    }).catch(err => ativo && setErro(err)).finally(() => ativo && setPronto(true));
     return () => {
       ativo = false;
     };
@@ -62,8 +58,13 @@ export default function PedirCadastro() {
     try {
       if (!nome.trim()) throw erroApi("DADOS_INVALIDOS");
       if (!emailSessao) {
-        await entrar(email, senha);
-        setEmailSessao(email.trim().toLowerCase()); // já entrou: se o pedido falhar, não pede e-mail e senha de novo
+        const comSessao = await criarLogin(email, senha, nome, telefone);
+        setSenha("");
+        if (!comSessao) {
+          setConfirmarEmail(true);
+          return;
+        }
+        setEmailSessao(email.trim());
       }
       await pedirCadastro({ nome, telefone: telefone.trim() || undefined });
       setFeito(true);
@@ -73,6 +74,19 @@ export default function PedirCadastro() {
       setErro(err);
       setEnviando(false);
     }
+  }
+
+  if (confirmarEmail) {
+    return (
+      <main className="sb-acesso">
+        <section className="sb-acesso__cartao sb-entra" role="status">
+          <h1>Confira seu e-mail</h1>
+          <p>Confirme o link enviado para {email} e entre no SupaBaby para concluir o pedido de cadastro.</p>
+          <p>Se você já tem uma conta, entre com sua senha.</p>
+          <BotaoAdesivo href="/entrar" variante="primario" bloco>Entrar</BotaoAdesivo>
+        </section>
+      </main>
+    );
   }
 
   if (!pronto) {
@@ -127,7 +141,6 @@ export default function PedirCadastro() {
         </BotaoAdesivo>
         <p role="status" className="sb-so-leitor">{feito ? "Pedido enviado. Aguarde a aprovação do coordenador." : ""}</p>
         <BotaoAdesivo href="/entrar" variante="discreto" bloco aria-disabled={enviando || feito}>Voltar para entrar</BotaoAdesivo>
-        <small>Nesta fase de testes, use um e-mail @supababy.test e a senha demo.</small>
       </form>
     </main>
   );

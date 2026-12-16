@@ -1,8 +1,9 @@
 "use client";
 
+import { useAvisos } from "@/components/acesso/avisos";
 import { useState } from "react";
 import { agora, listarCriancas, listarNotificacoes, marcarNotificacaoLida } from "@/lib/exemplos/api";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
@@ -18,6 +19,7 @@ const carregar = async () => {
 
 export default function Avisos() {
   const { dados, erro, carregando, recarregar, definir } = useCarga(carregar, "avisos");
+  useAvisos(recarregar);
   const [erroLeitura, setErroLeitura] = useState(null);
   const hoje = diaSP(agora());
 

@@ -7,11 +7,13 @@ import { sair } from "@/lib/exemplos/sessao";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
+import MensagemErro from "@/components/ui/MensagemErro";
 import { destinoDe } from "@/components/acesso/destino";
 
 export default function Aguardando() {
   const router = useRouter();
   const [me, setMe] = useState(null);
+  const [erro, setErro] = useState(null);
   const titulo = useRef(null);
 
   useEffect(() => {
@@ -36,8 +38,12 @@ export default function Aguardando() {
   }, [me]);
 
   async function sairAgora() {
-    await sair();
-    router.replace("/entrar");
+    try {
+      await sair();
+      router.replace("/entrar");
+    } catch (err) {
+      setErro(err);
+    }
   }
 
   if (!me) {
@@ -63,6 +69,8 @@ export default function Aguardando() {
           </p>
         </div>
         {recusado && <BotaoAdesivo href="/pedir-cadastro" variante="primario" grande bloco>Pedir de novo</BotaoAdesivo>}
+        {erro && <MensagemErro erro={erro} />}
+        {!recusado && <BotaoAdesivo href="/" bloco>Conferir cadastro</BotaoAdesivo>}
         <BotaoAdesivo variante="discreto" icone="sair" bloco onClick={sairAgora}>Sair</BotaoAdesivo>
       </section>
     </main>

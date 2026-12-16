@@ -1,8 +1,9 @@
 "use client";
 
+import { useAvisos } from "@/components/acesso/avisos";
 import { useRef, useState } from "react";
 import { agora, decidirPedidoCadastro, listarPedidosCadastro } from "@/lib/exemplos/api";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP } from "@/lib/exemplos/tempo";
 import { atualizarContadores } from "@/components/acesso/contadores";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
@@ -18,6 +19,7 @@ const carregar = () => listarPedidosCadastro();
 /** RF01: pedidos de cadastro. Aprovar ou recusar tira o pedido da lista de pendentes. */
 export default function Pedidos() {
   const { dados, erro, carregando, recarregar, definir } = useCarga(carregar, "pedidos");
+  useAvisos(recarregar);
   const [ocupado, setOcupado] = useState(null);
   const [erroAcao, setErroAcao] = useState(null);
   const [resultado, setResultado] = useState("");

@@ -5,7 +5,7 @@ import {
   agora, encerrarSono, listarSonosAbertos, registrarAlimentacao, registrarFralda, registrarHumorAtividades, registrarOcorrencia,
   registrarSono, buscarMe,
 } from "@/lib/exemplos/api";
-import { diaSP, horaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP, horaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";

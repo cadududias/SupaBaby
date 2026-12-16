@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { agora, avisarAusencia } from "@/lib/exemplos/api";
-import { diaSP, ms, somaDias } from "@/lib/exemplos/regras-exemplo";
+import { diaSP, ms, somaDias } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import MensagemErro from "@/components/ui/MensagemErro";

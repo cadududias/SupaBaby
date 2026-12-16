@@ -1,5 +1,5 @@
 // Formatação de datas e idades da área dos pais. Tudo em horário de São Paulo e a partir de strings AAAA-MM-DD.
-import { diaSP, horaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP, horaSP } from "@/lib/exemplos/tempo";
 
 const partes = (dia) => String(dia).split("-").map(Number);
 

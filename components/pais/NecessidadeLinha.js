@@ -1,8 +1,9 @@
 import Cartao from "@/components/ui/Cartao";
+import BaixarAnexo from "@/components/ui/BaixarAnexo";
 import Categoria, { CATEGORIAS } from "@/components/ui/Categoria";
 import Icone from "@/components/ui/Icone";
 import Pilula from "@/components/ui/Pilula";
-import { horaSP } from "@/lib/exemplos/regras-exemplo";
+import { horaSP } from "@/lib/exemplos/tempo";
 
 const PRIORIDADE = { baixa: "Prioridade baixa", normal: "Prioridade normal", alta: "Prioridade alta" };
 
@@ -26,8 +27,8 @@ export default function NecessidadeLinha({ necessidade: n, ausencia }) {
         <p className="sb-evento__meta">
           {PRIORIDADE[n.prioridade]}
           {n.recorrencia_id != null && <> · vem de uma repetição</>}
-          {n.categoria === "medicacao" && n.receita_path && <> · receita anexada</>}
         </p>
+        {n.receita_path && <BaixarAnexo criancaId={n.crianca_id} tipo="receita" registroId={n.id} />}
         {suspensa ? (
           <p className="sb-evento__ausencia">
             <Icone nome="ausencia" tamanho={18} />

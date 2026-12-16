@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { agora, alterarRecorrencia, criarRecorrencia, enviarNecessidade } from "@/lib/exemplos/api";
 import { erroApi } from "@/lib/exemplos/erro";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Categoria, { CATEGORIAS } from "@/components/ui/Categoria";

@@ -2,9 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import { registrarDesfecho } from "@/lib/exemplos/api";
-import { horaSP } from "@/lib/exemplos/regras-exemplo";
+import { horaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
+import BaixarAnexo from "@/components/ui/BaixarAnexo";
 import Categoria, { CATEGORIAS } from "@/components/ui/Categoria";
 import ConfirmarDeslizando from "@/components/ui/ConfirmarDeslizando";
 import Icone from "@/components/ui/Icone";
@@ -97,6 +98,7 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
           </p>
         )}
         <p className="sb-agora__descricao">{n.descricao}</p>
+        {medicacao && n.receita_path && <BaixarAnexo criancaId={crianca.id} tipo="receita" registroId={n.id} />}
         {n.prioridade === "alta" && <p className="sb-agora__meta">Prioridade alta</p>}
 
         {estado === "suspensa" && (

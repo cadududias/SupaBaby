@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { buscarMe, listarCriancas, listarPedidosCadastro } from "@/lib/exemplos/api";
-import { sair } from "@/lib/exemplos/sessao";
+import { observarSessao, sair } from "@/lib/exemplos/sessao";
+import MensagemErro from "@/components/ui/MensagemErro";
+import { notificar, useAvisos } from "./avisos";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import BarraInferior from "@/components/ui/BarraInferior";
 import BarraLateral from "@/components/ui/BarraLateral";
@@ -11,7 +13,7 @@ import Cabecalho from "@/components/ui/Cabecalho";
 import Carregando from "@/components/ui/Carregando";
 import { ITENS_PAIS, ITENS_CUIDADOR, ITENS_COORDENACAO } from "@/components/ui/menus";
 import { destinoDe, AREAS } from "./destino";
-import { EVENTO_CONTADORES } from "./contadores";
+import { atualizarContadores, EVENTO_CONTADORES } from "./contadores";
 
 const CONFIG = {
   pais: { itens: ITENS_PAIS },
@@ -25,7 +27,9 @@ const CONFIG = {
  */
 export default function AreaProtegida({ papel, children }) {
   const router = useRouter();
-  const [pronto, setPronto] = useState(false);
+  const [perfil, setPerfil] = useState(null);
+  const [erroSaida, setErroSaida] = useState(null);
+  const pronto = perfil?.papel === papel;
   const { itens: itensBase, lateral } = CONFIG[papel];
   const [contadores, setContadores] = useState({ pedidos: 0, semTurma: 0 });
 
@@ -35,7 +39,7 @@ export default function AreaProtegida({ papel, children }) {
       (me) => {
         if (!vivo) return;
         const destino = destinoDe(me);
-        if (destino === AREAS[papel] && me.papel === papel) setPronto(true);
+        if (destino === AREAS[papel] && me.papel === papel) setPerfil(me);
         else router.replace(destino);
       },
       () => vivo && router.replace("/entrar"),
@@ -44,6 +48,16 @@ export default function AreaProtegida({ papel, children }) {
       vivo = false;
     };
   }, [papel, router]);
+
+  useEffect(() => {
+    if (!perfil) return;
+    return observarSessao(perfil, () => {
+      setPerfil(null);
+      router.replace("/");
+    }, notificar);
+  }, [perfil, router]);
+
+  useAvisos(atualizarContadores, null, pronto && papel === "coordenador");
 
   // Contadores da barra lateral (só coordenação): recontam ao abrir e quando uma tela avisa que mudou algo.
   useEffect(() => {
@@ -78,8 +92,12 @@ export default function AreaProtegida({ papel, children }) {
     : itensBase;
 
   async function sairAgora() {
-    await sair();
-    router.replace("/entrar");
+    try {
+      await sair();
+      router.replace("/entrar");
+    } catch (err) {
+      setErroSaida(err);
+    }
   }
 
   if (!pronto) {
@@ -101,7 +119,10 @@ export default function AreaProtegida({ papel, children }) {
       ) : (
         <Cabecalho acoes={<BotaoAdesivo variante="discreto" icone="sair" onClick={sairAgora}>Sair</BotaoAdesivo>} />
       )}
-      <div id="conteudo" tabIndex={-1}>{children}</div>
+      <div id="conteudo" tabIndex={-1}>
+        {erroSaida && <MensagemErro erro={erroSaida} />}
+        {children}
+      </div>
       {!lateral && <BarraInferior itens={itens} />}
     </div>
   );

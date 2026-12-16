@@ -1,8 +1,9 @@
 "use client";
 
+import { useAvisos } from "@/components/acesso/avisos";
 import { useRef, useState } from "react";
 import { agora, enturmarCrianca, listarCriancas, listarTurmas } from "@/lib/exemplos/api";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP } from "@/lib/exemplos/tempo";
 import { atualizarContadores } from "@/components/acesso/contadores";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
@@ -20,6 +21,7 @@ const carregar = async () => {
 /** RF06: crianças sem turma e enturmação. Enturmar tira a criança desta lista. */
 export default function CriancasSemTurma() {
   const { dados, erro, carregando, recarregar, definir } = useCarga(carregar, "sem-turma");
+  useAvisos(recarregar);
   const [escolhas, setEscolhas] = useState({});
   const [ocupado, setOcupado] = useState(null);
   const [erroAcao, setErroAcao] = useState({ id: null, erro: null });
