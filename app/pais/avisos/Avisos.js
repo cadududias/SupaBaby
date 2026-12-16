@@ -66,8 +66,8 @@ export default function Avisos() {
                   </h2>
                   <p>{quandoTexto(a.criada_em, hoje)}</p>
                   <div className="sb-aviso__acoes">
-                    {a.crianca_id != null && (
-                      <BotaoAdesivo href={`/pais/hoje?crianca=${a.crianca_id}&data=${diaSP(a.criada_em)}`} icone="agenda" onClick={() => naoLido && marcar(a.id)}>
+                    {a.crianca_id != null && a.ocorrida_em && nome && (
+                      <BotaoAdesivo href={`/pais/hoje?crianca=${a.crianca_id}&data=${diaSP(a.ocorrida_em)}`} icone="agenda" onClick={() => naoLido && marcar(a.id)}>
                         Ver na agenda
                       </BotaoAdesivo>
                     )}

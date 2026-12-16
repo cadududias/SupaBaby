@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Icone from "./Icone";
 import MensagemErro from "./MensagemErro";
+import { eventosDeFimDoArrasto, LIMIAR } from "./arrasto";
 
-const LIMIAR = 0.8; // fração do trajeto que confirma
 const PASSO_TECLADO = 0.2;
 
 function prefereMenosMovimento() {
@@ -52,6 +52,7 @@ export default function ConfirmarDeslizando({
   };
 
   function voltar() {
+    arrasto.current = null;
     setSolto(!prefereMenosMovimento());
     setFracao(0);
     setFase("espera");
@@ -78,35 +79,18 @@ export default function ConfirmarDeslizando({
   }
 
   function aoPressionar(e) {
-    if (desabilitado || fase === "enviando" || fase === "feito") return;
+    if (arrasto.current || e.button !== 0 || desabilitado || fase === "enviando" || fase === "feito") return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    arrasto.current = { x0: e.clientX, f0: fracao, t0: performance.now(), movido: false };
+    arrasto.current = { id: e.pointerId, x0: e.clientX, f0: fracao, t0: performance.now() };
     setSolto(false);
     setFase("arrastando");
   }
 
   function aoMover(e) {
     const a = arrasto.current;
-    if (!a) return;
+    if (!a || a.id !== e.pointerId) return;
     const dx = e.clientX - a.x0;
-    if (Math.abs(dx) > 3) a.movido = true;
     setFracao(Math.min(1, Math.max(0, a.f0 + dx / espaco())));
-  }
-
-  function aoSoltar(e) {
-    const a = arrasto.current;
-    if (!a) return;
-    arrasto.current = null;
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
-    // A fração final sai da posição do ponteiro ao soltar (o estado do render pode estar atrasado).
-    const final = Math.min(1, Math.max(0, a.f0 + (e.clientX - a.x0) / espaco()));
-    const dt = Math.max(1, performance.now() - a.t0);
-    const velocidade = ((e.clientX - a.x0) / dt) * 1000; // px/s
-    // Um arremesso rápido só vale a partir da metade do trajeto: nada de toque acidental em medicação.
-    if (final >= LIMIAR || (velocidade >= 700 && final >= 0.5)) confirmar();
-    else voltar();
   }
 
   // Clique sem arrasto (detail 0: teclado ou leitor de tela com toque duplo) confirma, para quem não consegue arrastar.
@@ -162,8 +146,7 @@ export default function ConfirmarDeslizando({
           aria-label={feito ? rotuloConfirmado : rotuloAcessivel ?? `${rotulo}: arraste ou ative o botão`}
           onPointerDown={aoPressionar}
           onPointerMove={aoMover}
-          onPointerUp={aoSoltar}
-          onPointerCancel={aoSoltar}
+          {...eventosDeFimDoArrasto({ arrasto, espaco, confirmar, voltar })}
           onKeyDown={aoTeclar}
           onClick={aoClicar}
         >

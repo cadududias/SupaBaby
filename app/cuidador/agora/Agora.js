@@ -3,7 +3,7 @@
 import { useAvisos } from "@/components/acesso/avisos";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { agora } from "@/lib/exemplos/api";
-import { ANTECEDENCIA_ALERTA_MIN, horaSP } from "@/lib/exemplos/tempo";
+import { ANTECEDENCIA_ALERTA_MIN, diaSP, horaSP } from "@/lib/exemplos/tempo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import MensagemErro from "@/components/ui/MensagemErro";
@@ -13,7 +13,7 @@ import useCarga from "@/components/pais/useCarga";
 
 const TEXTO_CONFIRMADO = { atendida: "marcada como atendida", nao_executada: "marcada como não executada" };
 
-export default function Agora() {
+export default function Agora({ avisoId }) {
   const painel = useCarga(carregarPainel, "painel");
   const { recarregar, definir } = painel;
   useAvisos(recarregar);
@@ -21,6 +21,7 @@ export default function Agora() {
   const [confirmacao, setConfirmacao] = useState("");
   const [conflito, setConflito] = useState(null);
   const campoConfirmacao = useRef(null);
+  const hoje = diaSP(relogio);
 
   // Recalcula atrasos com o relógio e reconsulta a lista de tempos em tempos.
   useEffect(() => {
@@ -63,26 +64,42 @@ export default function Agora() {
     recarregar({ silencioso: true });
   }, [recarregar]);
 
-  const { abertas, registradas, semCriancas } = useMemo(() => {
+  const { abertas, suspensas, registradas, semCriancas, temAviso } = useMemo(() => {
     const itens = listarItens(painel.dados ?? [], relogio);
     return {
-      abertas: ordenarAgora(itens.filter((i) => !["atendida", "nao_executada"].includes(i.estado))),
+      abertas: ordenarAgora(itens.filter((i) => ["atrasada", "proxima", "pendente"].includes(i.estado))),
+      suspensas: ordenarAgora(itens.filter((i) => i.estado === "suspensa")),
       registradas: ordenarAgora(itens.filter((i) => ["atendida", "nao_executada"].includes(i.estado))),
       semCriancas: (painel.dados ?? []).length === 0,
+      temAviso: itens.some(i => i.necessidade.id === avisoId),
     };
-  }, [painel.dados, relogio]);
+  }, [painel.dados, relogio, avisoId]);
+
+  // Não roubar o foco a cada atualização periódica.
+  useEffect(() => {
+    if (!temAviso) return;
+    const alvo = document.getElementById(`necessidade-${avisoId}`);
+    alvo?.focus({ preventScroll: true });
+    alvo?.scrollIntoView({ block: "center" });
+  }, [avisoId, temAviso]);
 
   const atrasadas = abertas.filter((i) => i.estado === "atrasada").length;
+  const cartao = item => (
+    <NecessidadeCartao key={item.necessidade.id} item={item} hoje={hoje} aoResolver={aoResolver} aoConflito={aoConflito} />
+  );
 
   return (
     <main className="sb-pagina" aria-labelledby="titulo-agora">
       <div>
         <h1 id="titulo-agora">Agora</h1>
-        <p>Hoje até {horaSP(relogio)}.</p>
+        {painel.atualizadoEm && <p>Atualizado às {horaSP(painel.atualizadoEm)}.</p>}
       </div>
 
       {painel.carregando && <Carregando rotulo="Buscando as necessidades…" bloco />}
       {painel.erro && <MensagemErro erro={painel.erro} aoTentarDeNovo={() => painel.recarregar()} />}
+      {avisoId && painel.dados && !temAviso && !confirmacao && !conflito && (
+        <MensagemErro tipo="aviso" mensagem="A necessidade deste aviso já saiu do painel." />
+      )}
 
       {painel.dados && semCriancas && (
         <Cartao como="div" className="sb-vazio">
@@ -96,7 +113,7 @@ export default function Agora() {
           <p className="sb-agora__resumo" role="status">
             {atrasadas > 0
               ? `${atrasadas === 1 ? "1 necessidade em atraso" : `${atrasadas} necessidades em atraso`}.`
-              : abertas.some((i) => i.estado !== "suspensa") ? "Nada em atraso." : "Nada a fazer agora."}
+              : abertas.length > 0 ? "Nada em atraso." : "Nada a fazer agora."}
             {" "}O aviso de horário começa {ANTECEDENCIA_ALERTA_MIN} minutos antes.
           </p>
           <p className="sb-agora__confirmacao" role="status" tabIndex={-1} ref={campoConfirmacao}>{confirmacao}</p>
@@ -112,26 +129,25 @@ export default function Agora() {
           )}
 
           {abertas.length === 0 ? (
-            <Cartao como="div" className="sb-vazio"><p>Nenhuma necessidade aberta hoje.</p></Cartao>
+            <Cartao como="div" className="sb-vazio"><p>Nenhuma necessidade aberta agora.</p></Cartao>
           ) : (
             <>
             <h2 className="sb-so-leitor">Necessidades abertas, atrasadas primeiro</h2>
-            <ol className="sb-lista-agora">
-              {abertas.map((item) => (
-                <NecessidadeCartao key={item.necessidade.id} item={item} aoResolver={aoResolver} aoConflito={aoConflito} />
-              ))}
-            </ol>
+            <ol className="sb-lista-agora">{abertas.map(cartao)}</ol>
             </>
+          )}
+
+          {suspensas.length > 0 && (
+            <section className="sb-secao" aria-labelledby="titulo-suspensas">
+              <h2 id="titulo-suspensas">Horários suspensos por ausência</h2>
+              <ol className="sb-lista-agora">{suspensas.map(cartao)}</ol>
+            </section>
           )}
 
           {registradas.length > 0 && (
             <section className="sb-secao" aria-labelledby="titulo-registradas">
               <h2 id="titulo-registradas">Já registradas hoje</h2>
-              <ol className="sb-lista-agora">
-                {registradas.map((item) => (
-                  <NecessidadeCartao key={item.necessidade.id} item={item} aoResolver={aoResolver} aoConflito={aoConflito} />
-                ))}
-              </ol>
+              <ol className="sb-lista-agora">{registradas.map(cartao)}</ol>
             </section>
           )}
         </>

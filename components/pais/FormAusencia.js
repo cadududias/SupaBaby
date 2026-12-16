@@ -25,6 +25,7 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
   const [atestado, setAtestado] = useState(null);
   const [subindo, setSubindo] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const envioEmCurso = useRef(false);
   const [erro, setErro] = useState(null);
   const [previa, setPrevia] = useState({ chave: null, numero: null, falhou: false });
 
@@ -55,6 +56,8 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
 
   async function enviar(e) {
     e.preventDefault();
+    if (subindo || envioEmCurso.current) return;
+    envioEmCurso.current = true;
     setErro(null);
     setEnviando(true);
     try {
@@ -68,8 +71,8 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
       });
       aoSalvar({ ausencia, suspensas });
     } catch (err) {
+      envioEmCurso.current = false;
       setErro(err);
-    } finally {
       setEnviando(false);
     }
   }

@@ -77,8 +77,8 @@ export default function Avisos() {
                   </h2>
                   <p>{quandoTexto(a.criada_em, hoje)}</p>
                   <div className="sb-aviso__acoes">
-                    {a.tipo.startsWith("necessidade_") && (
-                      <BotaoAdesivo href="/cuidador/agora" icone="relogio" onClick={() => naoLido && marcar(a.id)}>Ver agora</BotaoAdesivo>
+                    {a.tipo.startsWith("necessidade_") && a.necessidade_id != null && (
+                      <BotaoAdesivo href={`/cuidador/agora?necessidade=${a.necessidade_id}`} icone="relogio" onClick={() => naoLido && marcar(a.id)}>Ver agora</BotaoAdesivo>
                     )}
                     {naoLido && (
                       <BotaoAdesivo variante="discreto" icone="visto" onClick={() => marcar(a.id)}>

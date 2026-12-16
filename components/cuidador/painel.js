@@ -1,18 +1,7 @@
-// Dados do dia da turma do cuidador: crianças, necessidades de hoje e ausências, e como cada necessidade aparece no alerta (RF20, RF22).
-import { agora, listarAusencias, listarCriancas, listarNecessidades } from "@/lib/exemplos/api";
-import { ANTECEDENCIA_ALERTA_MIN, diaSP, ms } from "@/lib/exemplos/tempo";
+import { agora } from "@/lib/exemplos/api";
+import { ANTECEDENCIA_ALERTA_MIN, ms } from "@/lib/exemplos/tempo";
 
-/** Crianças da turma (a API já limita ao vínculo do cuidador), cada uma com as necessidades de hoje e as ausências. */
-export async function carregarPainel() {
-  const criancas = await listarCriancas();
-  const hoje = diaSP(agora());
-  return Promise.all(
-    criancas.map(async (crianca) => {
-      const [necessidades, ausencias] = await Promise.all([listarNecessidades(crianca.id, hoje), listarAusencias(crianca.id)]);
-      return { crianca, necessidades, ausencias };
-    }),
-  );
-}
+export { buscarPainelCuidador as carregarPainel } from "@/lib/exemplos/api";
 
 /**
  * Como a necessidade aparece agora: "atrasada", "proxima" (dentro da antecedência), "pendente", "suspensa"

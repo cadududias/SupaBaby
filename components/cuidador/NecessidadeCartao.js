@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { registrarDesfecho } from "@/lib/exemplos/api";
-import { horaSP } from "@/lib/exemplos/tempo";
+import { diaSP, horaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import BaixarAnexo from "@/components/ui/BaixarAnexo";
@@ -11,7 +11,7 @@ import ConfirmarDeslizando from "@/components/ui/ConfirmarDeslizando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
 import Pilula from "@/components/ui/Pilula";
-import { primeiroNome } from "@/components/pais/formatar";
+import { primeiroNome, quandoTexto } from "@/components/pais/formatar";
 
 const PILULA = {
   atrasada: { situacao: "atrasada" },
@@ -27,17 +27,20 @@ const PILULA = {
  * Atrasada tem a borda laranja pulsando; "Atendida" é por arraste; "Não executada" pede a justificativa.
  * aoResolver(resultado) avisa a tela depois que o desfecho foi gravado. aoConflito(item, erro) é chamado no 409 e no 404 (a tela avisa e recarrega).
  */
-export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
+export default function NecessidadeCartao({ item, hoje, aoResolver, aoConflito }) {
   const { crianca, necessidade: n, estado } = item;
   const idJustificativa = useId();
   const campo = useRef(null);
   const [abrindo, setAbrindo] = useState(false);
+  const [retorno, setRetorno] = useState(false);
   const [justificativa, setJustificativa] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState(null);
   const aberta = estado === "atrasada" || estado === "proxima" || estado === "pendente";
   const medicacao = n.categoria === "medicacao";
   const nome = primeiroNome(crianca.nome);
+  const suspensa = estado === "suspensa";
+  const horario = diaSP(n.previsto_para) === hoje ? horaSP(n.previsto_para) : quandoTexto(n.previsto_para, hoje);
 
   // 409 (já tem resultado) e 404 (a necessidade saiu da agenda): a tela avisa na página e recarrega a lista.
   const conflito = (e) => e.codigo === "JA_REGISTRADA" || e.codigo === "NECESSIDADE_NAO_ENCONTRADA";
@@ -79,11 +82,11 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
   const rotuloCategoria = CATEGORIAS[n.categoria]?.rotulo ?? "Necessidade";
 
   return (
-    <Cartao como="li" destaque={destaque} className={classe} data-estado={estado} data-necessidade={n.id}>
+    <Cartao como="li" id={`necessidade-${n.id}`} tabIndex={-1} destaque={destaque} className={classe} data-estado={estado} data-necessidade={n.id}>
       <div className="sb-agora__topo">
         <Categoria categoria={n.categoria} />
         <div className="sb-agora__quem">
-          <p className="sb-agora__hora"><time dateTime={n.previsto_para}>{horaSP(n.previsto_para)}</time></p>
+          <p className="sb-agora__hora"><time dateTime={n.previsto_para}>{horario}</time></p>
           <h3 className="sb-agora__crianca">{crianca.nome}</h3>
         </div>
         <Pilula {...PILULA[estado]} grande={estado === "atrasada"} />
@@ -101,10 +104,10 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
         {medicacao && n.receita_path && <BaixarAnexo criancaId={crianca.id} tipo="receita" registroId={n.id} />}
         {n.prioridade === "alta" && <p className="sb-agora__meta">Prioridade alta</p>}
 
-        {estado === "suspensa" && (
+        {suspensa && (
           <p className="sb-evento__ausencia">
             <Icone nome="ausencia" tamanho={18} />
-            <span>{nome} está ausente neste horário. Não há alerta nem registro a fazer.</span>
+            <span>Ausência avisada para este horário. Se {nome} voltou antes, registre o atendimento sem alterar a ausência.</span>
           </p>
         )}
         {estado === "atendida" && (
@@ -117,18 +120,25 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
         )}
       </div>
 
-      {aberta && !abrindo && (
+      {suspensa && (
+        <BotaoAdesivo variante="discreto" aria-expanded={retorno} disabled={enviando} onClick={() => setRetorno(!retorno)}>
+          {retorno ? "Voltar" : "Registrar atendimento após retorno antecipado"}
+        </BotaoAdesivo>
+      )}
+      {((aberta && !abrindo) || (suspensa && retorno)) && (
         <div className="sb-agora__acoes">
           <ConfirmarDeslizando
             rotulo={medicacao ? `Arraste: ${nome} tomou` : "Arraste: atendida"}
             rotuloConfirmado="Atendida"
-            rotuloAcessivel={`Marcar como atendida: ${rotuloCategoria} de ${crianca.nome} às ${horaSP(n.previsto_para)}. Arraste ou ative o botão`}
+            rotuloAcessivel={`Marcar como atendida: ${rotuloCategoria} de ${crianca.nome}, ${horario}. Arraste ou ative o botão`}
             aoConfirmar={atender}
             desabilitado={enviando}
           />
-          <BotaoAdesivo id={`nao-executada-${n.id}`} icone="fechar" disabled={enviando} onClick={() => { setAbrindo(true); setTimeout(() => campo.current?.focus(), 0); }}>
-            Não executada<span className="sb-so-leitor">: {rotuloCategoria} de {nome}</span>
-          </BotaoAdesivo>
+          {aberta && (
+            <BotaoAdesivo id={`nao-executada-${n.id}`} icone="fechar" disabled={enviando} onClick={() => { setAbrindo(true); setTimeout(() => campo.current?.focus(), 0); }}>
+              Não executada<span className="sb-so-leitor">: {rotuloCategoria} de {nome}</span>
+            </BotaoAdesivo>
+          )}
         </div>
       )}
 
