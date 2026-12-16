@@ -14,7 +14,7 @@ export function itemAtivo(href, caminho, exato = false) {
 /**
  * Item de barra: link com ícone, rótulo e contador opcional.
  * `ativo` (href) força o item ativo; sem ele, usa a rota atual.
- * `aoNavegar(item, evento)` deixa a tela interceptar o clique (usado em /componentes).
+ * `aoNavegar(item, evento)` deixa a tela interceptar o clique.
  */
 export default function ItemDeBarra({ item, classe, ativo, aoNavegar, exato, comContador = true }) {
   const caminho = usePathname();

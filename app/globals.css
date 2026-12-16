@@ -325,13 +325,6 @@ img, svg { display: block; max-width: 100%; }
 @keyframes sb-gira { to { transform: rotate(360deg); } }
 @keyframes sb-cutuca { 0%, 55%, 100% { translate: 0; } 28% { translate: 20px; } }
 
-/* ---------- 12. Página provisória /componentes (sai no T20) ---------- */
-.sb-demo-grade { display: grid; gap: 12px; }
-.sb-demo-linha { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.sb-demo-secao { display: grid; gap: 12px; }
-.sb-demo-secao > h2 { margin-top: 8px; }
-@media (min-width: 700px) { .sb-demo-grade--2 { grid-template-columns: 1fr 1fr; } }
-
 /* ---------- 13. Movimento reduzido ---------- */
 /* Quem pede menos movimento não vê nenhuma animação nem transição.
    O estado final fica estático e continua com ícone, rótulo e contorno (cor nunca sozinha). */
@@ -489,4 +482,30 @@ img, svg { display: block; max-width: 100%; }
 @media (min-width: 480px) {
   .sb-grade-categorias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sb-duas-colunas { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Coordenação (T20) ---------- */
+.sb-lista-coord, .sb-grade-turmas, .sb-grade-widgets { display: grid; gap: 12px; }
+.sb-linha-coord { display: grid; gap: 12px; align-items: center; }
+.sb-linha-coord__dados { min-width: 0; }
+.sb-linha-coord__dados h2 { font-size: 1.15rem; }
+.sb-linha-coord__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-linha-coord__acoes--form { align-items: center; }
+.sb-linha-coord__acoes--form label { flex: 1 1 200px; }
+.sb-linha-coord__erro { grid-column: 1 / -1; }
+.sb-lista-decididos { display: grid; gap: 8px; margin-top: 8px; }
+.sb-lista-decididos li { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.sb-turma { display: grid; gap: 12px; align-content: start; }
+.sb-turma h3 { font-size: 1rem; }
+.sb-widget { display: grid; gap: 6px; justify-items: start; align-content: start; }
+.sb-widget__numero { font-size: 2.4rem; font-weight: 900; line-height: 1; color: var(--sb-texto); }
+.sb-widget__rotulo { color: var(--sb-texto); font-weight: 700; }
+@media (min-width: 700px) {
+  .sb-linha-coord { grid-template-columns: 1fr auto; }
+  .sb-grade-turmas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sb-grade-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 981px) {
+  .sb-grade-turmas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sb-grade-widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
