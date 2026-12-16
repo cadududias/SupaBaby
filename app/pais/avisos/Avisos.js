@@ -25,7 +25,8 @@ export default function Avisos() {
     setErroLeitura(null);
     try {
       const { lida_em } = await marcarNotificacaoLida(id);
-      definir({ ...dados, avisos: dados.avisos.map((a) => (a.id === id ? { ...a, lida_em } : a)) });
+      setTimeout(() => document.getElementById(`aviso-${id}`)?.focus(), 0);
+      definir((d) => ({ ...d, avisos: d.avisos.map((a) => (a.id === id ? { ...a, lida_em } : a)) }));
     } catch (err) {
       setErroLeitura(err);
     }
@@ -57,14 +58,14 @@ export default function Avisos() {
               <Cartao como="li" key={a.id} destaque={naoLido ? "alerta" : undefined} className="sb-aviso">
                 <span className="sb-categoria sb-categoria--ocorrencia"><Icone nome="alerta" tamanho={22} /></span>
                 <div className="sb-aviso__corpo">
-                  <h2>
+                  <h2 id={`aviso-${a.id}`} tabIndex={-1}>
                     {a.tipo === "ocorrencia" ? `Ocorrência${nome ? ` com ${nome}` : ""}` : "Aviso"}
                     {naoLido && <span className="sb-aviso__novo"> · Novo</span>}
                   </h2>
                   <p>{quandoTexto(a.criada_em, hoje)}</p>
                   <div className="sb-aviso__acoes">
                     {a.crianca_id != null && (
-                      <BotaoAdesivo href={`/pais/hoje?crianca=${a.crianca_id}`} icone="agenda" onClick={() => naoLido && marcar(a.id)}>
+                      <BotaoAdesivo href={`/pais/hoje?crianca=${a.crianca_id}&data=${diaSP(a.criada_em)}`} icone="agenda" onClick={() => naoLido && marcar(a.id)}>
                         Ver na agenda
                       </BotaoAdesivo>
                     )}

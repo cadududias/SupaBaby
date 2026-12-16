@@ -5,8 +5,12 @@ import Pilula from "@/components/ui/Pilula";
 import { horaSP } from "@/lib/exemplos/regras-exemplo";
 import { TIPOS, lerNecessidade, lerOcorrencia } from "./eventos";
 
-function Bolinha({ tipo }) {
-  const t = TIPOS[tipo] ?? TIPOS.necessidade;
+function Bolinha({ evento }) {
+  if (evento.tipo === "necessidade") {
+    const { categoria } = lerNecessidade(evento.resumo);
+    return <Categoria categoria={categoria} />;
+  }
+  const t = TIPOS[evento.tipo] ?? TIPOS.necessidade;
   return (
     <span className={`sb-categoria sb-categoria--${t.cor}`}>
       <Icone nome={t.icone} tamanho={22} />
@@ -53,7 +57,7 @@ function Corpo({ evento }) {
 export default function EventoCartao({ evento, destaque }) {
   return (
     <Cartao como="li" destaque={destaque} className="sb-evento">
-      <Bolinha tipo={evento.tipo} />
+      <Bolinha evento={evento} />
       <div className="sb-evento__corpo">
         <p className="sb-evento__hora">
           <time dateTime={evento.momento}>{horaSP(evento.momento)}</time>

@@ -61,7 +61,7 @@ export default function Criancas() {
       </div>
 
       {nova && (
-        <MensagemErro tipo="aviso" mensagem={`${nova.nome} foi cadastrada e está aguardando turma. Você já pode preencher a ficha de saúde.`}>
+        <MensagemErro tipo="aviso" mensagem={`Cadastro de ${nova.nome} feito. A criança está aguardando turma e você já pode preencher a ficha de saúde.`}>
           <BotaoAdesivo href={`/pais/criancas/${nova.id}`} icone="editar">Preencher ficha de saúde</BotaoAdesivo>
         </MensagemErro>
       )}

@@ -354,7 +354,7 @@ img, svg { display: block; max-width: 100%; }
 .sb-acesso__simbolo { width: 64px; height: 64px; }
 
 /* ---------- 15. Área dos pais (T17) ---------- */
-.sb-categoria--humor { --c-cor: #B0447A; --c-fundo: #FFE6F1; }
+.sb-categoria--humor { --c-cor: #AB6E0D; --c-fundo: #FFF5CF; }
 .sb-categoria--ocorrencia { --c-cor: var(--sb-erro-texto); --c-fundo: var(--sit-nao-executada-fundo); }
 
 .sb-titulo-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

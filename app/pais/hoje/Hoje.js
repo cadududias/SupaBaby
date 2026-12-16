@@ -18,9 +18,11 @@ import { diaPorExtenso, primeiroNome } from "@/components/pais/formatar";
 const ATUALIZA_A_CADA_MS = 20000;
 
 export default function Hoje() {
-  const pedida = Number(useSearchParams().get("crianca")) || null;
+  const params = useSearchParams();
+  const pedida = Number(params.get("crianca")) || null;
+  const dataPedida = /^\d{4}-\d{2}-\d{2}$/.test(params.get("data") ?? "") ? params.get("data") : null;
   const [escolhida, setEscolhida] = useState(pedida);
-  const [dia, setDia] = useState(null); // null = hoje
+  const [dia, setDia] = useState(dataPedida); // null = hoje
   const [modo, setModo] = useState("vivo");
   const hoje = diaSP(agora());
   const diaAtual = dia ?? hoje;
@@ -37,6 +39,10 @@ export default function Hoje() {
   // "Ao vivo": reconsulta a agenda de tempos em tempos (no T21 vira o evento do Realtime).
   const { recarregar } = agenda;
   const vivo = modo === "vivo" && crianca && diaAtual === hoje;
+  const voltarParaHoje = () => {
+    setDia(null);
+    setTimeout(() => document.getElementById("titulo-hoje")?.focus(), 0);
+  };
   useEffect(() => {
     if (!vivo) return undefined;
     const t = setInterval(() => recarregar({ silencioso: true }), ATUALIZA_A_CADA_MS);
@@ -51,7 +57,7 @@ export default function Hoje() {
     };
   }, [agenda.dados]);
   // Resumo do dia: do início ao fim. Ao vivo: o mais recente primeiro.
-  const ordenados = modo === "vivo" ? [...eventos].reverse() : eventos;
+  const ordenados = vivo ? [...eventos].reverse() : eventos;
   const contagem = useMemo(() => {
     const c = {};
     for (const e of eventos) c[e.tipo] = (c[e.tipo] ?? 0) + 1;
@@ -61,8 +67,8 @@ export default function Hoje() {
   return (
     <main className="sb-pagina" aria-labelledby="titulo-hoje">
       <div>
-        <h1 id="titulo-hoje">Hoje</h1>
-        <p>{diaPorExtenso(diaAtual)}</p>
+        <h1 id="titulo-hoje" tabIndex={-1}>{diaAtual === hoje ? "Hoje" : "Agenda do dia"}</h1>
+        <p aria-live="polite">{diaPorExtenso(diaAtual)}</p>
       </div>
 
       {criancas.carregando && <Carregando rotulo="Buscando suas crianças…" bloco />}
@@ -92,12 +98,12 @@ export default function Hoje() {
                 <span className="sb-so-leitor">Dia anterior</span>
               </BotaoAdesivo>
               <BotaoAdesivo
-                variante="discreto" icone="direita" aria-label="Próximo dia" disabled={diaAtual >= hoje}
-                onClick={() => setDia(somaDias(diaAtual, 1) >= hoje ? null : somaDias(diaAtual, 1))}
+                variante="discreto" icone="direita" aria-label="Próximo dia" aria-disabled={diaAtual >= hoje ? "true" : undefined}
+                onClick={() => diaAtual < hoje && setDia(somaDias(diaAtual, 1) >= hoje ? null : somaDias(diaAtual, 1))}
               >
                 <span className="sb-so-leitor">Próximo dia</span>
               </BotaoAdesivo>
-              {diaAtual !== hoje && <BotaoAdesivo variante="discreto" onClick={() => setDia(null)}>Voltar para hoje</BotaoAdesivo>}
+              {diaAtual !== hoje && <BotaoAdesivo variante="discreto" onClick={voltarParaHoje}>Voltar para hoje</BotaoAdesivo>}
             </div>
           </div>
 
@@ -148,7 +154,7 @@ export default function Hoje() {
                   </ol>
                 </section>
               )}
-              {vivo && <small className="sb-atualizado">Atualizando sozinho. Última checagem às {horaSP(agora())}.</small>}
+              {vivo && <small className="sb-atualizado">Atualizando sozinho. Última checagem às {horaSP(agenda.atualizadoEm ?? agora())}.</small>}
             </>
           )}
         </>

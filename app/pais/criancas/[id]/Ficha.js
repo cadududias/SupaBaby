@@ -71,7 +71,7 @@ export default function Ficha({ id }) {
     setErroForm(null);
     setEnviando(true);
     try {
-      const nova = await salvarFichaSaude(id, form);
+      const nova = await salvarFichaSaude(id, Object.fromEntries(CAMPOS.map((c) => [c, form[c].trim() || null])));
       definir({ crianca, ficha: nova });
       setSalvo(true);
       setEditando(false);
