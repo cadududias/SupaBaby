@@ -1,0 +1,21 @@
+/* Tokens da identidade visual 6 (Identidade visual/6/tema.css).
+   Arquivo inicial da base: a partir do merge, só o Grégori (Doc 3) edita. */
+:root {
+  --sb-texto: #352338;
+  --sb-acao: #C03448;
+  --sb-destaque: #FFC04A;
+  --sb-suave: #FFD8CB;
+  --sb-fundo: #FFF8F0;
+  --sb-titulo: "Arial Rounded MT Bold", sans-serif;
+  --sb-fonte-texto: "Segoe UI", sans-serif;
+  --sb-raio: 24px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--sb-fundo);
+  color: var(--sb-texto);
+  font-family: var(--sb-fonte-texto);
+}
