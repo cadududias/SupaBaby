@@ -424,3 +424,69 @@ img, svg { display: block; max-width: 100%; }
 .sb-aviso__corpo h2 { font-size: 1.1rem; }
 .sb-aviso__novo { color: var(--sb-acao); }
 .sb-aviso__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- 16. Necessidades, repetição e ausência (T18) ---------- */
+.sb-secao { display: grid; gap: 14px; }
+.sb-aviso-foco:empty { display: none; }
+.sb-aviso-foco:focus { outline: none; }
+.sb-aviso-foco:focus-visible { outline: 3px solid var(--sb-foco); outline-offset: 3px; border-radius: var(--sb-raio-pequeno); }
+
+.sb-conjunto { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; align-content: start; }
+.sb-conjunto > legend { padding: 0; margin-bottom: 8px; font-weight: 800; font-size: .95rem; }
+.sb-grade-categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sb-grade-categorias .sb-botao { justify-content: flex-start; padding-inline: 10px; gap: 6px; text-align: left; font-size: .95rem; }
+.sb-grade-categorias .sb-botao span { overflow-wrap: normal; }
+.sb-abas { gap: 6px; }
+.sb-abas .sb-botao { padding-inline: 12px; }
+.sb-duas-colunas { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.sb-dias .sb-botao { min-width: 54px; padding-inline: 10px; }
+
+.sb-horarios { display: grid; gap: 8px; }
+.sb-horarios__linha { display: flex; align-items: center; gap: 8px; }
+.sb-horarios__linha label { flex: 1; min-width: 0; }
+
+.sb-formulario__categoria { display: grid; gap: 6px; }
+.sb-formulario__ajuda { font-size: .95rem; font-weight: 700; color: var(--sb-aviso-texto); background: var(--sb-aviso-fundo); border-radius: var(--sb-raio-pequeno); padding: 10px 14px; }
+.sb-formulario__previa:empty { display: none; }
+.sb-formulario__previa p { color: var(--sb-texto); background: var(--sb-suave); border-radius: var(--sb-raio-pequeno); padding: 10px 14px; }
+
+.sb-arquivo { display: grid; gap: 8px; justify-items: start; }
+.sb-arquivo__campo { width: 100%; }
+.sb-arquivo__campo input[type="file"] { padding: 8px 10px; }
+.sb-arquivo__rotulo { font-weight: 800; font-size: .95rem; color: var(--sb-texto); }
+.sb-arquivo__feito {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; width: 100%;
+  background: var(--sit-atendida-fundo); color: var(--sit-atendida-texto); border: 2px solid var(--sit-atendida-borda);
+  border-radius: var(--sb-raio-pequeno); font-weight: 800;
+}
+.sb-arquivo__nome { min-width: 0; }
+.sb-arquivo__enviando { font-weight: 800; }
+
+.sb-regua { display: grid; gap: 6px; }
+.sb-regua__rotulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sb-regua__valor { font-weight: 900; color: var(--sb-acao); }
+.sb-regua__barra { padding: 0; border: 0; background: transparent; accent-color: var(--sb-acao); cursor: pointer; }
+.sb-regua__marcas { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 800; color: var(--sb-mudo); }
+
+.sb-evento__meta { font-size: .9rem; font-weight: 700; }
+.sb-evento__ausencia { align-items: flex-start; }
+.sb-evento__ausencia .sb-icone { margin-top: 3px; }
+.sb-recorrencia { display: grid; gap: 12px; }
+.sb-recorrencia__cabeca { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sb-recorrencia__titulo { font-size: 1.1rem; }
+.sb-recorrencia--cancelada { background: var(--sit-suspensa-fundo); }
+.sb-recorrencia__confirma { display: grid; gap: 10px; }
+.sb-recorrencia__confirma p, .sb-recorrencia__fim { color: var(--sb-texto); font-weight: 700; }
+.sb-etiqueta {
+  display: inline-block; padding: 2px 12px; border-radius: var(--sb-raio-pilula); font-weight: 800; font-size: .85rem;
+  border: 2px solid var(--sit-atendida-borda); background: var(--sit-atendida-fundo); color: var(--sit-atendida-texto);
+}
+.sb-etiqueta--pausada { border-color: var(--sit-pendente-borda); background: var(--sit-pendente-fundo); color: var(--sit-pendente-texto); }
+.sb-etiqueta--cancelada { border-color: var(--sit-suspensa-borda); background: var(--sit-suspensa-fundo); color: var(--sit-suspensa-texto); }
+.sb-ignorados { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 800; }
+.sb-ignorados li { color: inherit; }
+
+@media (min-width: 480px) {
+  .sb-grade-categorias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sb-duas-colunas { grid-template-columns: 1fr 1fr; }
+}
