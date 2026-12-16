@@ -137,7 +137,7 @@ function timeline(items) {
 function needRow(n,showChild=false,compact=false) {
   const alert = is('care') && alertFor(n);
   const status = statusOf(n);
-  return `<button class="list-row need-row" ${act('need',n.id)}>
+  return `<button class="list-row need-row${alert==='Em atraso'?' late':''}" ${act('need',n.id)}>
     ${tile(n.category)}
     <span class="row-text"><strong>${showChild?esc(byId(children,n.child).name)+' · ':''}${esc(n.description)}</strong>
     <small>${icon('clock',14)} ${n.hour} ${n.rule?icon('repeat',14):''}
@@ -289,7 +289,7 @@ function loginPage() {
 }
 function render() {
   document.title='SupaBaby · '+(user()?pages[ui.page][1]:'Entrar');
-  if (!user()) {app.innerHTML=loginPage();return;}
+  if (!user()) {app.innerHTML=loginPage();afterRender();return;}
   generate(today());
   generate(ui.day);
   if (!child()) ui.child=visibleChildren()[0]?.id||'';
@@ -303,6 +303,7 @@ function render() {
       </main>
     </div>${nav(true)}
   </div>`;
+  afterRender();
 }
 function go(page,day=today(),filter='all') {
   if (!user()||!navigation[user().role].includes(page)) return;

@@ -1,0 +1,72 @@
+/* Movimento: só animação e interação, sobre o visual de estilo.css. */
+:root{--mola:cubic-bezier(.34,1.56,.64,1);--sai:cubic-bezier(.16,1,.3,1);--vai:cubic-bezier(.65,0,.35,1)}
+
+/* Entrada ao trocar de tela, dia, filtro ou criança */
+.enter .hero,.enter .panel,.enter .bar,.enter .notice{animation:mvSobe .55s var(--sai) both}
+.enter .stat,.enter .timeline-row,.enter .list-row{animation:mvSobe .5s var(--sai) both;animation-delay:calc(var(--i,0) * 45ms)}
+.enter .top h1 .art{animation:mvAceno 1.1s var(--vai) .25s both;transform-origin:70% 80%}
+.enter .tabs .selected,.enter .bottom-nav [aria-current],.enter .nav [aria-current]{animation:mvPop .5s var(--mola) both}
+@keyframes mvSobe{from{opacity:0;transform:translateY(14px)}}
+@keyframes mvPop{from{transform:scale(.86)}}
+@keyframes mvAceno{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(16deg)}40%,80%{transform:rotate(-10deg)}}
+
+/* Hero: o jardim acompanha o mouse; o coração pula no clique */
+.hero:after{transform:translate(calc(var(--mx,0) * 16px),calc(var(--my,0) * 10px));transition:transform .9s var(--mola)}
+.hero h2 .art{cursor:pointer}
+.hop{animation:mvPulo .75s var(--mola)}
+@keyframes mvPulo{0%,100%{transform:translateY(0)}35%{transform:translateY(-14px) rotate(-8deg)}60%{transform:translateY(0) scale(1.08,.92)}}
+
+/* Botões com mola */
+.btn{transition:background .15s,color .15s,box-shadow .15s,transform .3s var(--mola),filter .15s}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn:active,.btn.primary:active{transform:scale(.97)}
+.stat{transition:transform .35s var(--mola),box-shadow .2s}
+
+/* Necessidade em atraso: a etiqueta pulsa */
+.need-row.late .tag{animation:mvAlerta 1.4s ease-in-out infinite}
+@keyframes mvAlerta{0%,100%{box-shadow:0 0 0 0 #d7524c00}50%{box-shadow:0 0 0 5px #d7524c33}}
+
+/* Diálogo e aviso */
+dialog[open]{animation:mvAbre .4s var(--mola)}
+dialog[open]::backdrop{animation:mvFundo .3s ease-out}
+@keyframes mvAbre{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes mvFundo{from{opacity:0}}
+#toast:not(:empty){animation:mvAviso .45s var(--mola)}
+@keyframes mvAviso{from{opacity:0;transform:translate(-50%,16px) scale(.94)}}
+
+/* Carregando e visto que se desenha */
+.dots{display:inline-flex;gap:6px;align-items:center;height:1.25em}
+.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:mvPonto 1.1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}
+@keyframes mvPonto{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.draw path{stroke-dasharray:30;stroke-dashoffset:30;animation:mvTraco .45s .1s var(--vai) forwards}
+@keyframes mvTraco{to{stroke-dashoffset:0}}
+.shake{animation:mvTreme .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes mvTreme{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+/* Arrastar para confirmar */
+.slide{position:relative;height:58px;border-radius:999px;background:var(--tint);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.slide-fill{position:absolute;left:0;top:0;bottom:0;width:58px;border-radius:999px;background:#def7eb}
+.slide-label{position:absolute;inset:0;display:grid;place-items:center;padding-left:46px;font-weight:800;color:var(--accent);pointer-events:none}
+.slide-knob{position:absolute;left:6px;top:6px;width:46px;height:46px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;cursor:grab;touch-action:none}
+.slide-knob:active{transform:none;cursor:grabbing}
+.slide:not(.dragging) .slide-knob,.slide:not(.dragging) .slide-fill{transition:transform .55s var(--mola),width .55s var(--mola)}
+.slide:not(.dragging):not(.done) .slide-knob{animation:mvCutuca 2.4s var(--mola) 1s infinite}
+.slide.done .slide-knob{background:#207257}
+.slide.done .slide-label{color:#207257}
+@keyframes mvCutuca{0%,55%,100%{translate:0}28%{translate:20px}}
+
+/* Confete */
+.confete{position:fixed;width:9px;height:13px;border-radius:2px;pointer-events:none;z-index:20;animation:mvConfete 1.4s var(--sai) both}
+@keyframes mvConfete{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+
+@media (prefers-reduced-motion:reduce){
+  .enter .hero,.enter .panel,.enter .bar,.enter .notice,.enter .stat,.enter .timeline-row,.enter .list-row,.enter .top h1 .art,
+  .enter .tabs .selected,.enter .bottom-nav [aria-current],.enter .nav [aria-current],.hop,.need-row.late .tag,
+  dialog[open],dialog[open]::backdrop,#toast:not(:empty),.dots i,.shake,.slide:not(.dragging):not(.done) .slide-knob{animation:none}
+  .draw path{animation:none;stroke-dashoffset:0}
+  .hero:after{transform:none;transition:none}
+  .btn,.stat,.slide:not(.dragging) .slide-knob,.slide:not(.dragging) .slide-fill{transition:none}
+  .btn.primary:hover,.btn:active,.btn.primary:active{transform:none}
+  .confete{display:none}
+}

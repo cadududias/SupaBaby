@@ -55,20 +55,23 @@ function registration(care=false) {
       const email=data.email.toLowerCase();
       let p=people.find(x=>x.email===email);
       if (p && (care || p.status!=='denied')) return p.status==='pending'?'Este e-mail já tem um pedido pendente.':'Este e-mail já tem cadastro.';
-      if (!p) {
-        p=person(uid(),data.name,care?'care':'parent');
-        people.push(p);
-      }
-      Object.assign(p,{email,name:data.name,phone:data.phone});
-      if (care) {
-        p.groups=data.groups;
-        finish('Cuidador disponível em Trocar perfil.','carers');
-      } else {
-        p.status='pending';
-        requests.push({id:uid(),user:p.id,status:'pending',at:now()});
-        Object.assign(ui,{email,status:'pending'});
-        finish('Pedido enviado à coordenação.');
-      }
+      const commit=()=>{
+        if (!p) {
+          p=person(uid(),data.name,care?'care':'parent');
+          people.push(p);
+        }
+        Object.assign(p,{email,name:data.name,phone:data.phone});
+        if (care) {
+          p.groups=data.groups;
+          finish('Cuidador disponível em Trocar perfil.','carers');
+        } else {
+          p.status='pending';
+          requests.push({id:uid(),user:p.id,status:'pending',at:now()});
+          Object.assign(ui,{email,status:'pending'});
+          finish('Pedido enviado à coordenação.');
+        }
+      };
+      if (care) commit(); else celebrate(commit);
     });
 }
 function groupChecks(selected) {
@@ -129,10 +132,12 @@ function childForm(c) {
         Object.assign(c,values);
         finish('Ficha atualizada.');
       } else {
-        const id=uid();
-        children.push({...values,id,group:'',parents:[ui.user]});
-        ui.child=id;
-        finish('Criança cadastrada. A coordenação recebeu um aviso.','home');
+        celebrate(()=>{
+          const id=uid();
+          children.push({...values,id,group:'',parents:[ui.user]});
+          ui.child=id;
+          finish('Criança cadastrada. A coordenação recebeu um aviso.','home');
+        });
       }
     });
 }
@@ -251,12 +256,14 @@ function recordResult(n,status) {
   show(done?'Confirmar atendimento':'Registrar não execução',
     `<h3>${esc(n.description)}</h3><p>${esc(byId(children,n.child).name)} · ${stamp(planned(n))}</p>`+
     (done?'':area('reason','Justificativa obrigatória'))+
-    warning('O registro fica no histórico com seu nome e o horário simulado. Não será possível alterar o resultado.'),
+    warning('O registro fica no histórico com seu nome e o horário simulado. Não será possível alterar o resultado.')+
+    (done?slideMarkup('Arraste para confirmar'):''),
     done?'Confirmar atendimento':'Salvar justificativa',data=>{
       if (n.result) return 'Este horário já foi registrado.';
       n.result={status,by:ui.user,at:now(),reason:done?'':data.reason};
       finish('Resultado registrado na agenda da criança.');
     });
+  if (done) slideConfirm(); else requireReason();
 }
 function eventDetails(e) {
   const c=byId(visibleChildren(),e.child);
@@ -373,7 +380,8 @@ document.addEventListener('submit',event=>{
   const data=Object.fromEntries([...fd].map(([key,v])=>[key,typeof v==='string'?v.trim():v.name]));
   if (form.id==='login') {
     ui.email=data.email.toLowerCase();
-    signIn(people.find(p=>p.email===ui.email&&data.password==='demo'));
+    const p=people.find(p=>p.email===ui.email&&data.password==='demo');
+    loginMotion(form,p?.status==='ok',()=>signIn(p));
     return;
   }
   const error=modal.querySelector('#error');
