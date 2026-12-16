@@ -1,6 +1,6 @@
 "use client";
 
-import { useAvisos } from "@/components/acesso/avisos";
+import useRelogioPainel from "@/components/cuidador/useRelogioPainel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { agora } from "@/lib/exemplos/api";
 import { ANTECEDENCIA_ALERTA_MIN, diaSP, horaSP } from "@/lib/exemplos/tempo";
@@ -8,7 +8,7 @@ import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import MensagemErro from "@/components/ui/MensagemErro";
 import NecessidadeCartao from "@/components/cuidador/NecessidadeCartao";
-import { AGORA_ATUALIZA_MS, carregarPainel, listarItens, ordenarAgora } from "@/components/cuidador/painel";
+import { carregarPainel, listarItens, ordenarAgora } from "@/components/cuidador/painel";
 import useCarga from "@/components/pais/useCarga";
 
 const TEXTO_CONFIRMADO = { atendida: "marcada como atendida", nao_executada: "marcada como não executada" };
@@ -16,22 +16,11 @@ const TEXTO_CONFIRMADO = { atendida: "marcada como atendida", nao_executada: "ma
 export default function Agora({ avisoId }) {
   const painel = useCarga(carregarPainel, "painel");
   const { recarregar, definir } = painel;
-  useAvisos(recarregar);
-  const [relogio, setRelogio] = useState(() => agora());
+  const relogio = useRelogioPainel(recarregar);
   const [confirmacao, setConfirmacao] = useState("");
   const [conflito, setConflito] = useState(null);
   const campoConfirmacao = useRef(null);
   const hoje = diaSP(relogio);
-
-  // Recalcula atrasos com o relógio e reconsulta a lista de tempos em tempos.
-  useEffect(() => {
-    const t = setInterval(() => {
-      if (document.hidden) return;
-      setRelogio(agora());
-      recarregar({ silencioso: true });
-    }, AGORA_ATUALIZA_MS);
-    return () => clearInterval(t);
-  }, [recarregar]);
 
   const aoResolver = useCallback(({ item, resultado, registro }) => {
     // Atualiza só esta necessidade: o botão some na hora e a lista se reordena.

@@ -7,9 +7,15 @@ export function criarCarga(chave, carregar, setEstado) {
   let ativa = false;
   let pendente = null;
 
-  async function recarregar({ silencioso = false } = {}) {
+  async function recarregar({ silencioso = false, automatica = false } = {}) {
     if (!ativa) return;
-    const leitura = { invalidada: false };
+    // Um timer não pode descartar a resposta de uma rede mais lenta que o intervalo.
+    // Agrupe os avisos recebidos durante a leitura em uma única consulta posterior.
+    if (automatica && pendente) {
+      pendente.repetir = true;
+      return;
+    }
+    const leitura = { invalidada: false, repetir: false };
     pendente = leitura;
     if (!silencioso) {
       setEstado((e) => e.chave === chave ? { ...e, erro: null, carregando: true } : estadoInicial(chave));
@@ -28,6 +34,7 @@ export function criarCarga(chave, carregar, setEstado) {
     // Caso contrário, reconsulta para não perder itens que chegaram via Realtime.
     if (leitura.invalidada) return recarregar({ silencioso: true });
     setEstado(resultado);
+    if (leitura.repetir) return recarregar({ silencioso: true });
   }
 
   function definir(novo, inicial = null) {

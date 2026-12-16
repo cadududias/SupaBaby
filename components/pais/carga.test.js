@@ -91,3 +91,31 @@ test("trocar de criança descarta os dados, as leituras e as gravações da chav
   assert.deepEqual(ler().dados, ["Bia"]);
   assert.equal(leituras.length, 3);
 });
+
+test("rede lenta publica cada resposta e agrupa timers e avisos sem sobrepor leituras", async () => {
+  const { carga, ler, leituras } = simularTela();
+  const inicio = carga.iniciar();
+  for (let i = 0; i < 5; i++) {
+    for (let j = 0; j < 3; j++) carga.recarregar({ silencioso: true, automatica: true });
+    assert.equal(leituras.length, i + 1);
+    leituras[i].resolve(i);
+    await Promise.resolve();
+    assert.equal(ler().dados, i);
+    assert.equal(ler().carregando, false);
+    assert.equal(leituras.length, i + 2);
+  }
+  leituras[5].resolve(5);
+  await inicio;
+  assert.equal(ler().dados, 5);
+});
+
+test("sair da tela cancela a atualização automática enfileirada", async () => {
+  const { carga, ler, leituras } = simularTela();
+  const inicio = carga.iniciar();
+  carga.recarregar({ silencioso: true, automatica: true });
+  carga.cancelar();
+  leituras[0].resolve("antiga");
+  await inicio;
+  assert.equal(leituras.length, 1);
+  assert.equal(ler().dados, null);
+});

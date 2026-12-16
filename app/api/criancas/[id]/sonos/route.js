@@ -5,7 +5,7 @@ import { ok } from "@/lib/api/respostas.js";
 import { dadosSono, registrarRotina } from "@/lib/api/rotina.js";
 
 export async function POST(request, { params }) {
-  return registrarRotina(params, request, "sonos", dadosSono);
+  return registrarRotina(params, request, "sonos", dadosSono, { conflito: "SONO_EM_ABERTO" });
 }
 
 export async function GET(request, { params }) {

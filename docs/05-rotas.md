@@ -42,14 +42,14 @@ Faixas válidas são `bercario_1`, `bercario_2` e `maternal_1`. A ficha contém 
 | Método | Rota | Quem pode | Envia | Recebe (sucesso) | Erros |
 |---|---|---|---|---|---|
 | POST | `/api/criancas/[id]/alimentacoes` | Cuidador | `{horario,oferecido,aceitacao,mamadeira_ml?}` | 201 registro | 400 volume inválido |
-| POST | `/api/criancas/[id]/sonos` | Cuidador | `{inicio,fim?,qualidade?}` | 201 registro | 422 fim inválido |
+| POST | `/api/criancas/[id]/sonos` | Cuidador | `{inicio,fim?,qualidade?}` | 201 registro | 409 SONO_EM_ABERTO, 422 fim inválido |
 | GET | `/api/criancas/[id]/sonos` | Cuidador | `?abertos=true` obrigatório | 200 `[{id,crianca_id,inicio,fim:null,qualidade,registrado_por,registrado_em}]` | 400 filtro ausente ou inválido, 404 |
 | PATCH | `/api/sonos/[id]` | Cuidador autor | `{fim,qualidade}` | 200 registro atualizado | 403, 422 |
 | POST | `/api/criancas/[id]/fraldas` | Cuidador | `{horario,tipo,consistencia?}` | 201 registro | 400 tipo inválido |
 | POST | `/api/criancas/[id]/humor-atividades` | Cuidador | `{horario,humor?,atividades?}` | 201 registro | 422 ambos vazios |
 | GET | `/api/criancas/[id]/agenda` | Todos | `?data=2026-12-15` | 200 eventos de `linha_do_tempo` por momento crescente | 404 |
 
-Cada registro devolve os campos enviados mais `id`, `crianca_id`, `registrado_por` e `registrado_em`. Aceitação admite `tudo`, `metade` ou `recusou`. A mamadeira usa ml inteiros positivos. A troca admite `xixi` ou `coco`. O sono pode começar em aberto.
+Cada registro devolve os campos enviados mais `id`, `crianca_id`, `registrado_por` e `registrado_em`. Aceitação admite `tudo`, `metade` ou `recusou`. A mamadeira usa ml inteiros positivos. A troca admite `xixi` ou `coco`. Cada criança pode ter um único sono em aberto. Em bases existentes, aplique [a migração](../db/sono-aberto.sql) antes de publicar a API.
 
 Ao abrir ou recarregar a rotina, a tela consulta os sonos com `fim IS NULL` da criança, em ordem de início, inclusive os iniciados em dias anteriores. Exibe “Encerrar sono” somente quando `registrado_por` coincide com o `id` de `GET /api/me`. O PATCH usa o ID do sono e o servidor confere novamente a turma e a autoria.
 

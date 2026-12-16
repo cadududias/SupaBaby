@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   agora, encerrarSono, listarSonosAbertos, registrarAlimentacao, registrarFralda, registrarHumorAtividades, registrarOcorrencia,
   registrarSono, buscarMe,
@@ -152,9 +152,27 @@ export function FormSono({ crianca, aoOcupar }) {
   const [fim, setFim] = useState("");
   const [qualidade, setQualidade] = useState("");
 
+  const { recarregar } = abertos;
+  const podeIniciar = !abertos.carregando && !abertos.erro && abertos.dados?.length === 0;
+  const ocupado = envio.enviando || envioPassado.enviando;
+
+  // Outro cuidador pode iniciar ou encerrar o sono sem gerar uma notificação.
+  useEffect(() => {
+    function atualizar() {
+      if (!document.hidden) recarregar({ silencioso: true, automatica: true });
+    }
+    const timer = setInterval(atualizar, 20000);
+    document.addEventListener("visibilitychange", atualizar);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", atualizar);
+    };
+  }, [recarregar]);
+
   async function dormiu() {
+    if (!podeIniciar || ocupado) return;
     await envio.executar(() => registrarSono(crianca.id, { inicio: instanteAgora() }), `${primeiroNome(crianca.nome)} dormiu. O sono ficou em aberto.`);
-    abertos.recarregar({ silencioso: true });
+    recarregar();
   }
   async function acordou(sono, q) {
     await envio.executar(
@@ -162,10 +180,11 @@ export function FormSono({ crianca, aoOcupar }) {
       `${primeiroNome(crianca.nome)} acordou. Sono encerrado às ${horaSP(agora())}.`,
     );
     // Recarrega também no erro: um 404 quer dizer que o sono já foi encerrado e não pode continuar na lista.
-    abertos.recarregar({ silencioso: true });
+    recarregar();
   }
   async function jaTerminou(e) {
     e.preventDefault();
+    if (ocupado) return;
     const ok = await envioPassado.executar(
       () => registrarSono(crianca.id, { inicio: doCampo(inicio), fim: doCampo(fim), qualidade: qualidade || null }),
       "Sono registrado.",
@@ -175,7 +194,7 @@ export function FormSono({ crianca, aoOcupar }) {
 
   return (
     <div className="sb-formulario">
-      <BotaoAdesivo variante="primario" grande bloco icone="sono" onClick={dormiu} disabled={envio.enviando}>
+      <BotaoAdesivo variante="primario" grande bloco icone="sono" onClick={dormiu} disabled={!podeIniciar || ocupado}>
         Dormiu agora
       </BotaoAdesivo>
 
@@ -188,7 +207,7 @@ export function FormSono({ crianca, aoOcupar }) {
         {abertos.dados && eu.dados && abertos.dados.length > 0 && (
           <ul className="sb-lista-agora">
             {abertos.dados.map((s) => (
-              <SonoAberto key={s.id} sono={s} meuId={eu.dados.id} aoEncerrar={acordou} desabilitado={envio.enviando} />
+              <SonoAberto key={s.id} sono={s} meuId={eu.dados.id} aoEncerrar={acordou} desabilitado={ocupado || abertos.carregando} />
             ))}
           </ul>
         )}

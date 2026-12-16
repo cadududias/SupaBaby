@@ -60,7 +60,7 @@ function Agenda({ pedida, dataPedida }) {
   useEffect(() => {
     if (!vivo) return undefined;
     const t = setInterval(() => {
-      if (!document.hidden) recarregar({ silencioso: true });
+      if (!document.hidden) recarregar({ silencioso: true, automatica: true });
     }, ATUALIZA_A_CADA_MS);
     return () => clearInterval(t);
   }, [vivo, recarregar]);

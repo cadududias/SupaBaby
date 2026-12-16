@@ -17,12 +17,12 @@ export function useAvisos(recarregar, criancaId = null, ativo = true) {
     function aoVoltar() {
       if (document.hidden) return;
       clearTimeout(timer);
-      recarregar({ silencioso: true });
+      recarregar({ silencioso: true, automatica: true });
     }
     function atualizar({ detail }) {
       if (criancaId != null && detail.crianca_id !== criancaId) return;
       clearTimeout(timer);
-      timer = setTimeout(() => recarregar({ silencioso: true }), 200);
+      timer = setTimeout(() => recarregar({ silencioso: true, automatica: true }), 200);
     }
     window.addEventListener(EVENTO, atualizar);
     document.addEventListener("visibilitychange", aoVoltar);

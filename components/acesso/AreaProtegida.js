@@ -94,7 +94,7 @@ function AreaAutenticada({ papel, sairAgora, children }) {
 
   useEffect(() => {
     function atualizar() {
-      if (!document.hidden) recarregar({ silencioso: true });
+      if (!document.hidden) recarregar({ silencioso: true, automatica: true });
     }
     // A passagem do horário e as ocorrências não geram avisos para a coordenação.
     const timer = noPainel ? setInterval(atualizar, 30000) : null;
