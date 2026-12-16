@@ -23,7 +23,7 @@ export async function POST(request, { params }) {
     exigir(atestado_path === null || caminhoValido(atestado_path, crianca.id, "atestado"));
     const ausencia = await consultar(supabase.from("ausencias").insert({
       crianca_id: crianca.id, inicio, fim, motivo: texto(motivo, true), atestado_path,
-    }).select(campos).single(), { regra: "PERIODO_INVALIDO" });
+    }).select(`crianca_id,${campos}`).single(), { regra: "PERIODO_INVALIDO" });
     return ok(ausencia, 201);
   });
 }
