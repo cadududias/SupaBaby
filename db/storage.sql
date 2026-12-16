@@ -52,7 +52,8 @@ commit;
 -- Teste com os usuários e vínculos de dados.sql, usando a chave anon e sessões separadas.
 -- 1. No Storage, confira anexos privado, limite de 5 MB e somente PDF, JPEG e PNG.
 -- 2. Como Marcos, envie um PDF para criancas/<id do Theo>/receita/teste.pdf e baixe-o.
--- 3. Como Joana, tente baixar o mesmo arquivo. O acesso deve falhar.
--- 4. Como Joana, tente enviar outro PDF na mesma pasta. O envio deve falhar.
+-- 3. Como Joana, envie e baixe outro PDF na pasta da Alice para validar a sessão.
+-- 4. Ainda como Joana, tente baixar o PDF do Theo e enviar outro na pasta dele.
+-- Ambos devem ser bloqueados. Uma falha de autenticação invalida o teste.
 -- Para repetir, use nomes inéditos. O script abaixo gera nomes com UUID.
 -- node --env-file=.env.local scripts/testar-storage.mjs caminho/para/teste.pdf
