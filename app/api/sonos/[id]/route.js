@@ -13,6 +13,6 @@ export async function PATCH(request, { params }) {
     exigir(fim != null);
     dadosSono({ inicio: sono.inicio, fim, qualidade });
     return ok(await buscarUm(supabase.from("sonos").update({ fim, qualidade: qualidade ?? null })
-      .eq("id", id).eq("registrado_por", perfil.id).select("*")));
+      .eq("id", id).eq("registrado_por", perfil.id).is("fim", null).select("*")));
   });
 }

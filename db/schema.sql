@@ -119,6 +119,7 @@ create table sonos (
 );
 
 create index sonos_crianca_inicio on sonos (crianca_id, inicio);
+create unique index sonos_um_aberto_por_crianca on sonos (crianca_id) where fim is null;
 
 -- RF09: troca de fralda
 create table trocas_fralda (

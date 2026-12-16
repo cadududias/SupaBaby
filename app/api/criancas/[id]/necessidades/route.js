@@ -1,7 +1,7 @@
 import { comCrianca } from "@/lib/api/crianca.js";
 import { corpo, exigir } from "@/lib/api/entrada.js";
 import { consultar } from "@/lib/api/erros-banco.js";
-import { dadosComuns } from "@/lib/api/necessidades.js";
+import { conferirReceita, dadosComuns } from "@/lib/api/necessidades.js";
 import { ok } from "@/lib/api/respostas.js";
 import { instanteValido, intervaloDoDia, validarData } from "@/lib/api/tempo.js";
 
@@ -21,6 +21,7 @@ export async function POST(request, { params }) {
     const dados = await corpo(request);
     const comuns = dadosComuns(crianca, dados);
     exigir(instanteValido(dados.previsto_para));
+    await conferirReceita(supabase, comuns);
     const necessidade = await consultar(supabase.from("necessidades").insert({
       ...comuns, crianca_id: crianca.id, previsto_para: dados.previsto_para,
     }).select("id").single(), { conflito: "MEDICACAO_DUPLICADA", regra: "SEM_TURMA" });
