@@ -5,9 +5,7 @@
 .enter .hero,.enter .panel,.enter .bar,.enter .notice{animation:mvSobe .55s var(--sai) both}
 .enter .stat,.enter .timeline-row,.enter .list-row{animation:mvSobe .5s var(--sai) both;animation-delay:calc(var(--i,0) * 45ms)}
 .enter .top h1 .art{animation:mvAceno 1.1s var(--vai) .25s both;transform-origin:70% 80%}
-.enter .tabs .selected,.enter .bottom-nav [aria-current],.enter .nav [aria-current]{animation:mvPop .5s var(--mola) both}
 @keyframes mvSobe{from{opacity:0;transform:translateY(14px)}}
-@keyframes mvPop{from{transform:scale(.86)}}
 @keyframes mvAceno{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(16deg)}40%,80%{transform:rotate(-10deg)}}
 
 /* Hero: o jardim acompanha o mouse; o coração pula no clique */
@@ -36,9 +34,12 @@ dialog[open]::backdrop{animation:mvFundo .3s ease-out}
 
 /* Carregando e visto que se desenha */
 .dots{display:inline-flex;gap:6px;align-items:center;height:1.25em}
-.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:mvPonto 1.1s ease-in-out infinite}
-.dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}
+.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:mvPontoEntra .35s var(--mola) both,mvPonto 1.1s ease-in-out .35s infinite}
+.dots i:nth-child(2){animation-delay:.07s,.47s}.dots i:nth-child(3){animation-delay:.14s,.59s}
+@keyframes mvPontoEntra{from{transform:scale(0);opacity:0}}
 @keyframes mvPonto{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.in-up{display:inline-flex;align-items:center;gap:8px;animation:mvEntraBaixo .4s var(--mola) both}
+@keyframes mvEntraBaixo{from{opacity:0;transform:translateY(10px)}}
 .draw path{stroke-dasharray:30;stroke-dashoffset:30;animation:mvTraco .45s .1s var(--vai) forwards}
 @keyframes mvTraco{to{stroke-dashoffset:0}}
 .shake{animation:mvTreme .45s cubic-bezier(.36,.07,.19,.97)}
@@ -47,26 +48,39 @@ dialog[open]::backdrop{animation:mvFundo .3s ease-out}
 /* Arrastar para confirmar */
 .slide{position:relative;height:58px;border-radius:999px;background:var(--tint);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .slide-fill{position:absolute;left:0;top:0;bottom:0;width:58px;border-radius:999px;background:#def7eb}
-.slide-label{position:absolute;inset:0;display:grid;place-items:center;padding-left:46px;font-weight:800;color:var(--accent);pointer-events:none}
-.slide-knob{position:absolute;left:6px;top:6px;width:46px;height:46px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;cursor:grab;touch-action:none}
+.slide-label{position:absolute;inset:0;display:grid;place-items:center;padding-left:46px;font-weight:800;color:var(--accent);pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent var(--cut,52px),#000 calc(var(--cut,52px) + 28px));mask-image:linear-gradient(90deg,transparent var(--cut,52px),#000 calc(var(--cut,52px) + 28px))}
+.slide-knob{position:absolute;left:6px;top:6px;width:46px;height:46px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;cursor:grab;touch-action:none;transition:background .3s}
 .slide-knob:active{transform:none;cursor:grabbing}
-.slide:not(.dragging) .slide-knob,.slide:not(.dragging) .slide-fill{transition:transform .55s var(--mola),width .55s var(--mola)}
-.slide:not(.dragging):not(.done) .slide-knob{animation:mvCutuca 2.4s var(--mola) 1s infinite}
+.slide:not(.dragging):not(.done) .slide-knob{animation:mvCutuca 2.4s var(--mola) 1s 3}
+.slide.done .slide-fill{background:#def7eb}
 .slide.done .slide-knob{background:#207257}
-.slide.done .slide-label{color:#207257}
+.slide.done .slide-label{color:#207257;-webkit-mask-image:none;mask-image:none;padding-left:0}
+.slide-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.spin{animation:mvGira .8s linear infinite}
+@keyframes mvGira{to{transform:rotate(360deg)}}
 @keyframes mvCutuca{0%,55%,100%{translate:0}28%{translate:20px}}
 
+/* Destaque que desliza entre abas e itens do menu */
+.tabs,aside .nav{position:relative}
+.tabs button,.nav button,.bottom-nav button{position:relative;z-index:1}
+.flip-pill{position:absolute;z-index:0;pointer-events:none}
+.flip-hide{background:transparent!important}
+
+/* Menu do celular: itens entram em cascata */
+#modal .nav button,#modal .body>.child-switch{animation:mvSobe .45s var(--sai) both;animation-delay:calc(var(--i,0) * 35ms)}
+
 /* Confete */
-.confete{position:fixed;width:9px;height:13px;border-radius:2px;pointer-events:none;z-index:20;animation:mvConfete 1.4s var(--sai) both}
-@keyframes mvConfete{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+.confete{position:fixed;width:8px;height:12px;margin:-6px 0 0 -4px;border-radius:2px;pointer-events:none;z-index:20}
+.confete.round{width:9px;height:9px;border-radius:50%}
 
 @media (prefers-reduced-motion:reduce){
   .enter .hero,.enter .panel,.enter .bar,.enter .notice,.enter .stat,.enter .timeline-row,.enter .list-row,.enter .top h1 .art,
-  .enter .tabs .selected,.enter .bottom-nav [aria-current],.enter .nav [aria-current],.hop,.need-row.late .tag,
-  dialog[open],dialog[open]::backdrop,#toast:not(:empty),.dots i,.shake,.slide:not(.dragging):not(.done) .slide-knob{animation:none}
+  .hop,.need-row.late .tag,dialog[open],dialog[open]::backdrop,#toast:not(:empty),.dots i,.in-up,.shake,.spin,
+  .slide:not(.dragging):not(.done) .slide-knob,#modal .nav button,#modal .body>.child-switch{animation:none}
   .draw path{animation:none;stroke-dashoffset:0}
   .hero:after{transform:none;transition:none}
-  .btn,.stat,.slide:not(.dragging) .slide-knob,.slide:not(.dragging) .slide-fill{transition:none}
+  .btn,.stat,.slide-knob{transition:none}
   .btn.primary:hover,.btn:active,.btn.primary:active{transform:none}
   .confete{display:none}
 }
