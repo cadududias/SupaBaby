@@ -1,19 +1,19 @@
-# Doc 3 · Eduardo · Telas
+# Doc 3 · Grégori · Telas
 
 | Item | Valor |
 |---|---|
-| Responsável | Eduardo |
+| Responsável | Grégori |
 | Cards | T15 a T20 |
 | Branch | `doc-3/telas` |
 | PR | `Doc 3 · Telas (T15 a T20)` |
 | Quadro | [SupaBaby · Quadro de tasks](https://claude.ai/artifact/UwkdvGafcXZ2VddZcpLtEr) |
 | Combinados entre as frentes | [docs/06-tasks.md](../06-tasks.md) |
 
-Grégori (Doc 1) e Gabriel (Doc 2) trabalham ao mesmo tempo que você, em outros arquivos. Nesta fase as telas usam **dados de exemplo** com o mesmo formato do contrato de rotas. Você não precisa de banco nem da API para terminar os seus cards. A troca pelos dados reais é o card T21, na Fase 2.
+Eduardo (Doc 1) e Gabriel (Doc 2) trabalham ao mesmo tempo que você, em outros arquivos. Nesta fase as telas usam **dados de exemplo** com o mesmo formato do contrato de rotas. Você não precisa de banco nem da API para terminar os seus cards. A troca pelos dados reais é o card T21, na Fase 2.
 
 ---
 
-## Parte A · Para o Eduardo (passo a passo)
+## Parte A · Para o Grégori (passo a passo)
 
 1. Espere a PR dos Docs (a que trouxe este arquivo) estar mergeada na `main`.
 2. No terminal, na pasta do repositório:
@@ -53,7 +53,7 @@ Você é dev do projeto SupaBaby (Next.js 16 com App Router e Supabase). Trabalh
 **Você NÃO pode editar nenhum outro arquivo.** Em especial:
 
 - `app/api/**`, `lib/api/**`, `lib/regras.js` e `testes/regras.test.js` (Doc 2, do Gabriel).
-- `db/**`, `scripts/**`, `testes/banco/**` e `docs/**` (Doc 1, do Grégori, e documentos).
+- `db/**`, `scripts/**`, `testes/banco/**` e `docs/**` (Doc 1, do Eduardo, e documentos).
 - `package.json`, `package-lock.json`, `next.config.mjs`, `jsconfig.json`, `proxy.js`, `lib/supabase/**`, `.env.example` e `README.md` (base do projeto).
 - `prototipo/**` e `Identidade visual/**`. Use como referência ou **copie** para `public/` ou `app/`, mas não altere os originais.
 
@@ -106,7 +106,7 @@ prototipo/estilo.css, prototipo/movimento.css e docs/06-tasks.md (seção
 4.5). Não invente cor, fonte nem regra.
 
 Tarefa: T15 · Aplicar o tema SupaBaby e os componentes base
-Frente: Telas · Responsável: Eduardo
+Frente: Telas · Responsável: Grégori
 
 Pronto quando: as 4 pílulas de situação têm ícone e rótulo, as barras
 inferior e lateral funcionam e o movimento respeita
@@ -151,7 +151,7 @@ docs/02-jornada-e-fluxo.md (fluxo 2), docs/04-layout-e-design.md
 docs/06-tasks.md (seções 4.4 e 4.5) e o protótipo. Não invente regra.
 
 Tarefa: T16 · Telas de acesso: login, pedir cadastro, aguardando e recusado
-Frente: Telas · Responsável: Eduardo
+Frente: Telas · Responsável: Grégori
 Requisitos: RF01
 
 Pronto quando: com os perfis de exemplo, a Joana abre Hoje, senha errada
@@ -191,7 +191,7 @@ docs/05-rotas.md (GET /api/criancas, saude e agenda, com o exemplo de
 resposta da agenda) e o protótipo. Não invente regra.
 
 Tarefa: T17 · Área dos pais: Hoje, crianças e ficha de saúde
-Frente: Telas · Responsável: Eduardo
+Frente: Telas · Responsável: Grégori
 Requisitos: RF03, RF04, RF11
 
 Pronto quando: a agenda de exemplo do contrato aparece no modo celular,
@@ -228,7 +228,7 @@ docs/04-layout-e-design.md (seção 4.2), docs/05-rotas.md
 medicação") e docs/06-tasks.md (seção 4.4). Não invente regra.
 
 Tarefa: T18 · Pais: nova necessidade, recorrência e ausência
-Frente: Telas · Responsável: Eduardo
+Frente: Telas · Responsável: Grégori
 Requisitos: RF12, RF14, RF15, RF16, RF17, RF22
 
 Pronto quando: medicação sem receita não envia, a Lara sem turma mostra o
@@ -273,7 +273,7 @@ RF10, RF13, RF18, RF20, RF21), docs/02-jornada-e-fluxo.md (fluxos 4,
 (seções 4.2 e 4.4). Não invente regra.
 
 Tarefa: T19 · Área do cuidador: Turma, Agora, rotina e ocorrência
-Frente: Telas · Responsável: Eduardo
+Frente: Telas · Responsável: Grégori
 Requisitos: RF07, RF08, RF09, RF10, RF13, RF18, RF20, RF21
 
 Pronto quando: a necessidade atrasada vai ao topo com borda pulsando, não
@@ -317,7 +317,7 @@ RF05, RF06), docs/04-layout-e-design.md (seção 4.4), docs/05-rotas.md
 Não invente regra.
 
 Tarefa: T20 · Área da coordenação: painel, pedidos, turmas e cuidadores
-Frente: Telas · Responsável: Eduardo
+Frente: Telas · Responsável: Grégori
 Requisitos: RF01, RF05, RF06
 
 Pronto quando: aprovar um pedido tira ele da lista, e enturmar a Lara

@@ -12,9 +12,9 @@ O trabalho está dividido em três frentes que rodam ao mesmo tempo, sem mexer n
 
 | Doc | Pessoa | Frente |
 |---|---|---|
-| [Doc 1](docs/tarefas/Doc%201.md) | Grégori | Banco e infraestrutura (Supabase) |
+| [Doc 1](docs/tarefas/Doc%201.md) | Eduardo | Banco e infraestrutura (Supabase) |
 | [Doc 2](docs/tarefas/Doc%202.md) | Gabriel | Regras de negócio e API |
-| [Doc 3](docs/tarefas/Doc%203.md) | Eduardo | Telas |
+| [Doc 3](docs/tarefas/Doc%203.md) | Grégori | Telas |
 
 O quadro de tasks e os combinados entre as frentes estão em [docs/06-tasks.md](docs/06-tasks.md).
 

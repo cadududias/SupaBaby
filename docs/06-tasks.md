@@ -6,9 +6,9 @@ Este documento junta o que vale para as três frentes. Cada pessoa executa o seu
 
 | Doc | Pessoa | Frente | Cards | Branch |
 |---|---|---|---|---|
-| [Doc 1](tarefas/Doc%201.md) | Grégori | Banco e infraestrutura (Supabase) | T01 a T07 | `doc-1/banco-e-infra` |
+| [Doc 1](tarefas/Doc%201.md) | Eduardo | Banco e infraestrutura (Supabase) | T01 a T07 | `doc-1/banco-e-infra` |
 | [Doc 2](tarefas/Doc%202.md) | Gabriel | Regras de negócio e API | T08 a T14 | `doc-2/regras-e-api` |
-| [Doc 3](tarefas/Doc%203.md) | Eduardo | Telas | T15 a T20 | `doc-3/telas` |
+| [Doc 3](tarefas/Doc%203.md) | Grégori | Telas | T15 a T20 | `doc-3/telas` |
 
 ## 1. Regras do quadro
 
@@ -34,7 +34,7 @@ O título começa com um verbo ou com o nome da rota.
 
 1. **A base (T00) chega antes, na PR dos Docs.** Ela traz o Next.js 16, todas as dependências com `package-lock.json`, o cliente Supabase (`lib/supabase/`), o `proxy.js` de sessão e um layout inicial.
 2. **Cada arquivo tem um único dono** (tabela abaixo). Ninguém edita arquivo de outra pessoa, nem da base.
-3. **Ninguém espera ninguém para testar.** Grégori usa o projeto Supabase do time. Gabriel usa um projeto Supabase próprio, com `schema.sql` e `dados.sql`. Eduardo usa dados de exemplo em `lib/exemplos/`, com o mesmo formato do contrato.
+3. **Ninguém espera ninguém para testar.** Eduardo usa o projeto Supabase do time. Gabriel usa um projeto Supabase próprio, com `schema.sql` e `dados.sql`. Grégori usa dados de exemplo em `lib/exemplos/`, com o mesmo formato do contrato.
 4. **Os pontos de contato entre as frentes estão fixados na seção 4.** Quem precisa de algo de outra frente segue o combinado e não espera o código.
 5. **As três PRs entram em qualquer ordem.** Como os arquivos não se cruzam, o Git não acusa conflito.
 
@@ -42,9 +42,9 @@ O título começa com um verbo ou com o nome da rota.
 
 | Quem | Cria e edita só isto |
 |---|---|
-| **Grégori** · Doc 1 | `db/storage.sql`, `db/agendamentos.sql`, `db/realtime.sql`, `scripts/**`, `testes/banco/**`, `docs/07-ambiente.md` |
+| **Eduardo** · Doc 1 | `db/storage.sql`, `db/agendamentos.sql`, `db/realtime.sql`, `scripts/**`, `testes/banco/**`, `docs/07-ambiente.md` |
 | **Gabriel** · Doc 2 | `lib/regras.js`, `testes/regras.test.js`, `lib/api/**`, `app/api/**` |
-| **Eduardo** · Doc 3 | `app/**` exceto `app/api/**` (inclui `app/layout.js`, `app/globals.css` e `app/page.js`), `components/**`, `lib/exemplos/**`, `public/**` |
+| **Grégori** · Doc 3 | `app/**` exceto `app/api/**` (inclui `app/layout.js`, `app/globals.css` e `app/page.js`), `components/**`, `lib/exemplos/**`, `public/**` |
 | **Base** · ninguém edita na Fase 1 | `package.json`, `package-lock.json`, `next.config.mjs`, `jsconfig.json`, `proxy.js`, `lib/supabase/**`, `.gitignore`, `.env.example`, `README.md`, `db/schema.sql`, `db/dados.sql`, `docs/**` (exceto `docs/07-ambiente.md`), `prototipo/**`, `Identidade visual/**` |
 
 Regras que valem para todos:
@@ -160,13 +160,13 @@ Toda resposta de erro tem o formato `{"codigo":"...","mensagem":"..."}`. Os cód
 | ID | Card | Frente | Responsável | Requisitos | Pronto quando |
 |---|---|---|---|---|---|
 | T00 | Base do projeto: Next.js, dependências e cliente Supabase | Base | Todos (vem na PR dos Docs) | — | A partir da main, `npm install` e `npm run dev` funcionam e o `package-lock.json` está no Git. |
-| T01 | Criar o projeto Supabase do time e convidar Gabriel e Eduardo | Banco | Grégori | — | Os três acessam o painel, e o `schema.sql` e o `dados.sql` rodaram sem erro no projeto do time. |
-| T02 | Escrever `scripts/criar-usuarios-teste.mjs` | Banco | Grégori | RF01, RF05 | Num projeto vazio, o script cria os 9 usuários do `dados.sql` e, rodado de novo, não duplica nenhum. |
-| T03 | Escrever `db/storage.sql` com o bucket privado de anexos | Banco | Grégori | RF16, RF22 | Marcos sobe a receita do Theo em `anexos/criancas/<id>/receita/`, e Joana não consegue baixar esse arquivo. |
-| T04 | Escrever `db/agendamentos.sql`: recorrências diárias e alerta de horário | Banco | Grégori | RF17, RF20, RF22 | Rodar `gerar_necessidades_recorrentes()` duas vezes não duplica nada, e o alerta não sai para necessidade suspensa nem para atraso antes do horário. |
-| T05 | Escrever `db/realtime.sql` para os avisos | Banco | Grégori | RF11, RF21 | Uma ocorrência da Alice chega para a Joana inscrita no Realtime, e o Marcos não recebe. |
-| T06 | Escrever `testes/banco/cenarios.sql` | Banco | Grégori | RF02, RF13, RF16, RF19, RF22 | Cada cenário termina com ok no SQL Editor: desfecho duplo bloqueado, medicação repetida às 10:00-03:00 e às 13:00Z, ausência posterior deixando N suspensa e Carla sem ver crianças. |
-| T07 | Escrever `docs/07-ambiente.md` | Banco | Grégori | — | Quem nunca abriu o projeto segue o passo a passo, cria o próprio Supabase de desenvolvimento e roda `npm run dev` sem erro. |
+| T01 | Criar o projeto Supabase do time e convidar Gabriel e Grégori | Banco | Eduardo | — | Os três acessam o painel, e o `schema.sql` e o `dados.sql` rodaram sem erro no projeto do time. |
+| T02 | Escrever `scripts/criar-usuarios-teste.mjs` | Banco | Eduardo | RF01, RF05 | Num projeto vazio, o script cria os 9 usuários do `dados.sql` e, rodado de novo, não duplica nenhum. |
+| T03 | Escrever `db/storage.sql` com o bucket privado de anexos | Banco | Eduardo | RF16, RF22 | Marcos sobe a receita do Theo em `anexos/criancas/<id>/receita/`, e Joana não consegue baixar esse arquivo. |
+| T04 | Escrever `db/agendamentos.sql`: recorrências diárias e alerta de horário | Banco | Eduardo | RF17, RF20, RF22 | Rodar `gerar_necessidades_recorrentes()` duas vezes não duplica nada, e o alerta não sai para necessidade suspensa nem para atraso antes do horário. |
+| T05 | Escrever `db/realtime.sql` para os avisos | Banco | Eduardo | RF11, RF21 | Uma ocorrência da Alice chega para a Joana inscrita no Realtime, e o Marcos não recebe. |
+| T06 | Escrever `testes/banco/cenarios.sql` | Banco | Eduardo | RF02, RF13, RF16, RF19, RF22 | Cada cenário termina com ok no SQL Editor: desfecho duplo bloqueado, medicação repetida às 10:00-03:00 e às 13:00Z, ausência posterior deixando N suspensa e Carla sem ver crianças. |
+| T07 | Escrever `docs/07-ambiente.md` | Banco | Eduardo | — | Quem nunca abriu o projeto segue o passo a passo, cria o próprio Supabase de desenvolvimento e roda `npm run dev` sem erro. |
 | T08 | Escrever `lib/regras.js` com os 25 casos de teste | Regras | Gabriel | RF01, RF08, RF10, RF12, RF16, RF17, RF20, RF22 | `npm test` passa nos 25 casos da tabela do `05-rotas.md`. |
 | T09 | Base da API em `lib/api/` e `GET /api/me` | API | Gabriel | RF01, RF02 | Sem sessão a rota devolve 401 com `SEM_SESSAO`, e o Rafael recebe `status_cadastro` pendente. |
 | T10 | `/api/pedidos-cadastro`, `/api/turmas` e `/api/cuidadores` | API | Gabriel | RF01, RF05, RF06 | Um segundo pedido pendente dá 409, a Ana recebe 403 ao criar turma, nome repetido dá 409 e o cuidador novo nasce aprovado e sem turma. |
@@ -174,13 +174,13 @@ Toda resposta de erro tem o formato `{"codigo":"...","mensagem":"..."}`. Os cód
 | T12 | Rotas da rotina e `GET /api/criancas/[id]/agenda` | API | Gabriel | RF07 a RF11 | O sono aberto às 23h50 volta com o mesmo ID às 00h10, outro cuidador recebe 403 ao encerrar e a agenda sai no formato do contrato. |
 | T13 | `POST /api/criancas/[id]/necessidades` e `POST /api/necessidades/[id]/desfecho` | API | Gabriel | RF12 a RF16, RF18, RF19 | Dois cuidadores ao mesmo tempo geram um 201 e um 409, não executada sem justificativa dá 422 e a mesma medicação às 10:00-03:00 e às 13:00Z dá 201 e 409. |
 | T14 | Recorrências, anexos, ausências, ocorrências e notificações | API | Gabriel | RF16, RF17, RF21, RF22 | A série de 10h e 15h com medicação avulsa às 10h devolve só as 10h em `horarios_ignorados`, ausência com fim igual ao início dá 422 e a ocorrência gera aviso para Joana e Caio. |
-| T15 | Aplicar o tema SupaBaby e os componentes base | Telas | Eduardo | — | As 4 pílulas de situação têm ícone e rótulo, as barras inferior e lateral funcionam e o movimento respeita `prefers-reduced-motion`. |
-| T16 | Telas de acesso: login, pedir cadastro, aguardando e recusado | Telas | Eduardo | RF01 | Com os perfis de exemplo, a Joana abre Hoje, senha errada mostra mensagem, o Rafael vê "aguardando aprovação" e o Bruno pode pedir de novo. |
-| T17 | Área dos pais: Hoje, crianças e ficha de saúde | Telas | Eduardo | RF03, RF04, RF11 | A agenda de exemplo do contrato aparece no modo celular, com a ocorrência no topo. |
-| T18 | Pais: nova necessidade, recorrência e ausência | Telas | Eduardo | RF12, RF14 a RF17, RF22 | Medicação sem receita não envia, a Lara sem turma mostra o motivo e o aviso de `horarios_ignorados` aparece. |
-| T19 | Área do cuidador: Turma, Agora, rotina e ocorrência | Telas | Eduardo | RF07 a RF10, RF13, RF18, RF20, RF21 | A necessidade atrasada vai ao topo com borda pulsando, não executada exige justificativa e "Encerrar sono" só aparece para o autor. |
-| T20 | Área da coordenação: painel, pedidos, turmas e cuidadores | Telas | Eduardo | RF01, RF05, RF06 | Aprovar um pedido tira ele da lista, e enturmar a Lara tira ela de "sem turma". |
-| T21 | Trocar os dados de exemplo pelas rotas reais | Integração (Fase 2) | Gabriel e Eduardo | — | O fluxo completo funciona sem nenhum dado fixo no código. |
+| T15 | Aplicar o tema SupaBaby e os componentes base | Telas | Grégori | — | As 4 pílulas de situação têm ícone e rótulo, as barras inferior e lateral funcionam e o movimento respeita `prefers-reduced-motion`. |
+| T16 | Telas de acesso: login, pedir cadastro, aguardando e recusado | Telas | Grégori | RF01 | Com os perfis de exemplo, a Joana abre Hoje, senha errada mostra mensagem, o Rafael vê "aguardando aprovação" e o Bruno pode pedir de novo. |
+| T17 | Área dos pais: Hoje, crianças e ficha de saúde | Telas | Grégori | RF03, RF04, RF11 | A agenda de exemplo do contrato aparece no modo celular, com a ocorrência no topo. |
+| T18 | Pais: nova necessidade, recorrência e ausência | Telas | Grégori | RF12, RF14 a RF17, RF22 | Medicação sem receita não envia, a Lara sem turma mostra o motivo e o aviso de `horarios_ignorados` aparece. |
+| T19 | Área do cuidador: Turma, Agora, rotina e ocorrência | Telas | Grégori | RF07 a RF10, RF13, RF18, RF20, RF21 | A necessidade atrasada vai ao topo com borda pulsando, não executada exige justificativa e "Encerrar sono" só aparece para o autor. |
+| T20 | Área da coordenação: painel, pedidos, turmas e cuidadores | Telas | Grégori | RF01, RF05, RF06 | Aprovar um pedido tira ele da lista, e enturmar a Lara tira ela de "sem turma". |
+| T21 | Trocar os dados de exemplo pelas rotas reais | Integração (Fase 2) | Gabriel e Grégori | — | O fluxo completo funciona sem nenhum dado fixo no código. |
 | T22 | Rodar os cenários do contrato pela API | Fase 2 | Todos | — | Os 6 cenários do `05-rotas.md` passam pela API. Cada bug encontrado vira um card. |
 | T23 | Ensaiar a demonstração | Fase 2 | Todos | — | O roteiro do protótipo roda do zero, sem erro no console. |
 

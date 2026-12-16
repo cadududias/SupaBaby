@@ -1,19 +1,19 @@
-# Doc 1 · Grégori · Banco e infraestrutura (Supabase)
+# Doc 1 · Eduardo · Banco e infraestrutura (Supabase)
 
 | Item | Valor |
 |---|---|
-| Responsável | Grégori |
+| Responsável | Eduardo |
 | Cards | T01 a T07 |
 | Branch | `doc-1/banco-e-infra` |
 | PR | `Doc 1 · Banco e infraestrutura (T01 a T07)` |
 | Quadro | [SupaBaby · Quadro de tasks](https://claude.ai/artifact/UwkdvGafcXZ2VddZcpLtEr) |
 | Combinados entre as frentes | [docs/06-tasks.md](../06-tasks.md) |
 
-Gabriel (Doc 2) e Eduardo (Doc 3) trabalham ao mesmo tempo que você, em outros arquivos. Nada aqui depende do código deles, e nada deles depende do seu código para começar.
+Gabriel (Doc 2) e Grégori (Doc 3) trabalham ao mesmo tempo que você, em outros arquivos. Nada aqui depende do código deles, e nada deles depende do seu código para começar.
 
 ---
 
-## Parte A · Para o Grégori (passo a passo)
+## Parte A · Para o Eduardo (passo a passo)
 
 1. Espere a PR dos Docs (a que trouxe este arquivo) estar mergeada na `main`.
 2. No terminal, na pasta do repositório:
@@ -59,7 +59,7 @@ Você é dev do projeto SupaBaby (Next.js 16 com App Router e Supabase). Trabalh
 - `db/schema.sql` e `db/dados.sql`: tudo o que for novo no banco vai nos arquivos novos de `db/`.
 - `package.json`, `package-lock.json`, `.env.example`, `proxy.js`, `lib/supabase/**` e `README.md` (base do projeto).
 - `lib/regras.js`, `lib/api/**`, `app/api/**` e `testes/regras.test.js` (Doc 2, do Gabriel).
-- `app/**`, `components/**`, `lib/exemplos/**` e `public/**` (Doc 3, do Eduardo).
+- `app/**`, `components/**`, `lib/exemplos/**` e `public/**` (Doc 3, do Grégori).
 - Qualquer arquivo de `docs/` além do `docs/07-ambiente.md`.
 
 **Outras regras:**
@@ -83,15 +83,15 @@ Siga estes contratos à risca, porque o Doc 2 já programa contra eles (detalhes
 
 ### B.3 Cards
 
-#### T01 · Criar o projeto Supabase do time e convidar Gabriel e Eduardo
+#### T01 · Criar o projeto Supabase do time e convidar Gabriel e Grégori
 
 ```text
 Você é dev do projeto SupaBaby (Next.js 16 com App Router e Supabase).
 Use só o que está nos documentos: docs/03-modelo-de-dados.md (seção 5,
 "Como rodar"), db/schema.sql e db/dados.sql. Não invente nada.
 
-Tarefa: T01 · Criar o projeto Supabase do time e convidar Gabriel e Eduardo
-Frente: Banco · Responsável: Grégori
+Tarefa: T01 · Criar o projeto Supabase do time e convidar Gabriel e Grégori
+Frente: Banco · Responsável: Eduardo
 
 Pronto quando: os três acessam o painel, e o schema.sql e o dados.sql
 rodaram sem erro no projeto do time.
@@ -100,7 +100,7 @@ Este card é quase todo no painel do Supabase. Guie a pessoa, um passo
 por vez, e espere a confirmação antes do próximo:
 1. Criar o projeto "supababy-time", região South America (São Paulo).
    Guardar a senha do banco num gerenciador de senhas, nunca no Git.
-2. Convidar Gabriel e Eduardo para a organização (Organization > Team >
+2. Convidar Gabriel e Grégori para a organização (Organization > Team >
    Invite), com papel Developer.
 3. Copiar Project URL e anon key (Project Settings > API) para o
    .env.local: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY.
@@ -124,7 +124,7 @@ Use só o que está nos documentos: db/dados.sql (lista dos 9 usuários no
 comentário do topo) e docs/03-modelo-de-dados.md. Não invente nada.
 
 Tarefa: T02 · Escrever scripts/criar-usuarios-teste.mjs
-Frente: Banco · Responsável: Grégori
+Frente: Banco · Responsável: Eduardo
 Requisitos: RF01, RF05
 
 Pronto quando: num projeto vazio, o script cria os 9 usuários do
@@ -168,7 +168,7 @@ docs/05-rotas.md ("Arquivos e avisos") e db/schema.sql (funções
 sou_responsavel e posso_ver_crianca). Não invente nada.
 
 Tarefa: T03 · Escrever db/storage.sql com o bucket privado de anexos
-Frente: Banco · Responsável: Grégori
+Frente: Banco · Responsável: Eduardo
 Requisitos: RF16, RF22
 
 Pronto quando: Marcos sobe a receita do Theo em
@@ -224,7 +224,7 @@ tabela notificacoes). Não invente nada.
 
 Tarefa: T04 · Escrever db/agendamentos.sql: recorrências diárias e alerta
 de horário
-Frente: Banco · Responsável: Grégori
+Frente: Banco · Responsável: Eduardo
 Requisitos: RF17, RF20, RF22
 
 Pronto quando: rodar gerar_necessidades_recorrentes() duas vezes não
@@ -287,7 +287,7 @@ linha "Entrega do aviso"), docs/06-tasks.md (seção 4.3) e db/schema.sql
 Não invente nada.
 
 Tarefa: T05 · Escrever db/realtime.sql para os avisos
-Frente: Banco · Responsável: Grégori
+Frente: Banco · Responsável: Eduardo
 Requisitos: RF11, RF21
 
 Pronto quando: uma ocorrência da Alice chega para a Joana inscrita no
@@ -326,7 +326,7 @@ com a API e o banco"), docs/03-modelo-de-dados.md (seções 3 e 4),
 db/schema.sql e db/dados.sql. Não invente nada.
 
 Tarefa: T06 · Escrever testes/banco/cenarios.sql
-Frente: Banco · Responsável: Grégori
+Frente: Banco · Responsável: Eduardo
 Requisitos: RF02, RF13, RF16, RF19, RF22
 
 Pronto quando: cada cenário termina com ok no SQL Editor: desfecho duplo
@@ -378,7 +378,7 @@ docs/06-tasks.md, .env.example, package.json e os arquivos que você
 criou em db/, scripts/ e testes/banco/. Não invente nada.
 
 Tarefa: T07 · Escrever docs/07-ambiente.md
-Frente: Banco · Responsável: Grégori
+Frente: Banco · Responsável: Eduardo
 
 Pronto quando: quem nunca abriu o projeto segue o passo a passo, cria o
 próprio Supabase de desenvolvimento e roda npm run dev sem erro.

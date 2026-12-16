@@ -1,4 +1,4 @@
-// Página inicial provisória da base. A partir do merge, só o Eduardo (Doc 3) edita.
+// Página inicial provisória da base. A partir do merge, só o Grégori (Doc 3) edita.
 export default function Inicio() {
   return (
     <main style={{ padding: 32 }}>

@@ -9,7 +9,7 @@
 | Quadro | [SupaBaby · Quadro de tasks](https://claude.ai/artifact/UwkdvGafcXZ2VddZcpLtEr) |
 | Combinados entre as frentes | [docs/06-tasks.md](../06-tasks.md) |
 
-Grégori (Doc 1) e Eduardo (Doc 3) trabalham ao mesmo tempo que você, em outros arquivos. Você testa num projeto Supabase **seu**, sem esperar o projeto do time.
+Eduardo (Doc 1) e Grégori (Doc 3) trabalham ao mesmo tempo que você, em outros arquivos. Você testa num projeto Supabase **seu**, sem esperar o projeto do time.
 
 ---
 
@@ -40,7 +40,7 @@ Grégori (Doc 1) e Eduardo (Doc 3) trabalham ao mesmo tempo que você, em outros
         for select to authenticated using (bucket_id = 'anexos');
       ```
 
-      Sem políticas, o Storage recusa todo envio. Elas são mais abertas que as oficiais: depois que o `db/storage.sql` do Grégori entrar na `main`, apague as duas (`drop policy`) e rode o `db/storage.sql` no seu projeto.
+      Sem políticas, o Storage recusa todo envio. Elas são mais abertas que as oficiais: depois que o `db/storage.sql` do Eduardo entrar na `main`, apague as duas (`drop policy`) e rode o `db/storage.sql` no seu projeto.
    6. Copie `.env.example` para `.env.local` e preencha com a URL, a anon key e a service_role key do **seu** projeto.
 4. Abra o Claude Code na raiz do repositório e escolha um dos dois jeitos:
    - **Tudo de uma vez:** `Leia docs/tarefas/Doc 2.md e execute a Parte B, card por card, na ordem. Confira o "pronto quando" de cada card antes de seguir.`
@@ -68,8 +68,8 @@ Você é dev do projeto SupaBaby (Next.js 16 com App Router e Supabase). Trabalh
 **Você NÃO pode editar nenhum outro arquivo.** Em especial:
 
 - `package.json`, `package-lock.json`, `next.config.mjs`, `jsconfig.json`, `proxy.js`, `lib/supabase/**`, `.env.example` e `README.md` (base do projeto).
-- `db/**`, `scripts/**`, `testes/banco/**` e `docs/**` (Doc 1, do Grégori, e documentos).
-- `app/**` fora de `app/api/`, `components/**`, `lib/exemplos/**` e `public/**` (Doc 3, do Eduardo). Isso vale também para `app/layout.js`, `app/page.js` e `app/globals.css`.
+- `db/**`, `scripts/**`, `testes/banco/**` e `docs/**` (Doc 1, do Eduardo, e documentos).
+- `app/**` fora de `app/api/`, `components/**`, `lib/exemplos/**` e `public/**` (Doc 3, do Grégori). Isso vale também para `app/layout.js`, `app/page.js` e `app/globals.css`.
 
 **Outras regras:**
 
@@ -112,7 +112,7 @@ Você é dev do projeto SupaBaby (Next.js 16 com App Router e Supabase). Trabalh
 
 ### B.3 Como testar as rotas sem tela
 
-As telas são do Eduardo e só se ligam à API na Fase 2. Para testar com sessão, crie `app/api/dev/entrar/route.js`. Esse arquivo é seu, porque fica dentro de `app/api/`. Não use pasta com `_` no começo: o App Router ignora pastas privadas (`_pasta`) e a rota daria 404.
+As telas são do Grégori e só se ligam à API na Fase 2. Para testar com sessão, crie `app/api/dev/entrar/route.js`. Esse arquivo é seu, porque fica dentro de `app/api/`. Não use pasta com `_` no começo: o App Router ignora pastas privadas (`_pasta`) e a rota daria 404.
 
 - `POST /api/dev/entrar` com `{ email, senha }` chama `supabase.auth.signInWithPassword` com o cliente do servidor e grava o cookie de sessão.
 - A rota só funciona com `process.env.NODE_ENV === "development"`. Em qualquer outro ambiente, devolve 404.

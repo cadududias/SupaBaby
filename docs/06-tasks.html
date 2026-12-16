@@ -187,7 +187,7 @@ select, .btn { font: inherit; font-weight: 800; font-size: 16px; min-height: 44p
     <ol class="passos">
       <li><b>A PR dos Docs traz a base (T00)</b>O <code>package.json</code> já vem com todas as dependências, junto com o <code>package-lock.json</code>, o cliente Supabase e o layout inicial.</li>
       <li><b>Os três criam a branch a partir da main</b>Depois do merge da PR dos Docs, cada um cria a própria branch ao mesmo tempo: <code>doc-1/banco-e-infra</code>, <code>doc-2/regras-e-api</code> e <code>doc-3/telas</code>.</li>
-      <li><b>Cada um testa sozinho</b>Grégori usa o projeto Supabase do time. Gabriel usa um projeto próprio com <code>schema.sql</code> e <code>dados.sql</code>. Eduardo usa os dados de exemplo do contrato.</li>
+      <li><b>Cada um testa sozinho</b>Eduardo usa o projeto Supabase do time. Gabriel usa um projeto próprio com <code>schema.sql</code> e <code>dados.sql</code>. Grégori usa os dados de exemplo do contrato.</li>
       <li><b>PRs em qualquer ordem</b>Como os arquivos não se cruzam, as três PRs entram sem conflito. Depois delas vêm os cards da Fase 2 (T21 a T23).</li>
     </ol>
   </section>
@@ -199,9 +199,9 @@ select, .btn { font: inherit; font-weight: 800; font-size: 16px; min-height: 44p
       <table>
         <thead><tr><th>Quem</th><th>Cria e edita só isto</th><th>Não edita</th></tr></thead>
         <tbody>
-          <tr><td><b>Grégori</b> · Doc 1</td><td><code>db/storage.sql</code>, <code>db/agendamentos.sql</code>, <code>db/realtime.sql</code>, <code>scripts/**</code>, <code>testes/banco/**</code>, <code>docs/07-ambiente.md</code></td><td>Tudo o que é de Gabriel, de Eduardo ou da base</td></tr>
-          <tr><td><b>Gabriel</b> · Doc 2</td><td><code>lib/regras.js</code>, <code>testes/regras.test.js</code>, <code>lib/api/**</code>, <code>app/api/**</code></td><td>Tudo o que é de Grégori, de Eduardo ou da base</td></tr>
-          <tr><td><b>Eduardo</b> · Doc 3</td><td><code>app/**</code> exceto <code>app/api/**</code> (inclui <code>layout.js</code>, <code>globals.css</code> e <code>page.js</code>), <code>components/**</code>, <code>lib/exemplos/**</code>, <code>public/**</code></td><td>Tudo o que é de Grégori, de Gabriel ou da base</td></tr>
+          <tr><td><b>Eduardo</b> · Doc 1</td><td><code>db/storage.sql</code>, <code>db/agendamentos.sql</code>, <code>db/realtime.sql</code>, <code>scripts/**</code>, <code>testes/banco/**</code>, <code>docs/07-ambiente.md</code></td><td>Tudo o que é de Gabriel, de Grégori ou da base</td></tr>
+          <tr><td><b>Gabriel</b> · Doc 2</td><td><code>lib/regras.js</code>, <code>testes/regras.test.js</code>, <code>lib/api/**</code>, <code>app/api/**</code></td><td>Tudo o que é de Eduardo, de Grégori ou da base</td></tr>
+          <tr><td><b>Grégori</b> · Doc 3</td><td><code>app/**</code> exceto <code>app/api/**</code> (inclui <code>layout.js</code>, <code>globals.css</code> e <code>page.js</code>), <code>components/**</code>, <code>lib/exemplos/**</code>, <code>public/**</code></td><td>Tudo o que é de Eduardo, de Gabriel ou da base</td></tr>
           <tr><td><b>Base</b> · T00</td><td><code>package.json</code>, <code>package-lock.json</code>, <code>next.config.mjs</code>, <code>jsconfig.json</code>, <code>proxy.js</code>, <code>lib/supabase/**</code>, <code>.gitignore</code>, <code>.env.example</code>, <code>README.md</code>, <code>db/schema.sql</code>, <code>db/dados.sql</code>, <code>docs/**</code> (exceto <code>docs/07-ambiente.md</code>), <code>prototipo/**</code>, <code>Identidade visual/**</code></td><td>Ninguém edita na Fase 1</td></tr>
         </tbody>
       </table>
@@ -250,11 +250,11 @@ select, .btn { font: inherit; font-weight: 800; font-size: 16px; min-height: 44p
 <script>
 {
 const PESSOAS = {
-  gregori: { nome: "Grégori", sigla: "Gr", cor: "var(--gregori)", doc: "Doc 1", frente: "Banco e infraestrutura (Supabase)", branch: "doc-1/banco-e-infra" },
+  gregori: { nome: "Grégori", sigla: "Gr", cor: "var(--gregori)", doc: "Doc 3", frente: "Telas", branch: "doc-3/telas" },
   gabriel: { nome: "Gabriel", sigla: "Ga", cor: "var(--gabriel)", doc: "Doc 2", frente: "Regras de negócio e API", branch: "doc-2/regras-e-api" },
-  eduardo: { nome: "Eduardo", sigla: "Ed", cor: "var(--eduardo)", doc: "Doc 3", frente: "Telas", branch: "doc-3/telas" }
+  eduardo: { nome: "Eduardo", sigla: "Ed", cor: "var(--eduardo)", doc: "Doc 1", frente: "Banco e infraestrutura (Supabase)", branch: "doc-1/banco-e-infra" }
 };
-const TODOS = ["gregori", "gabriel", "eduardo"];
+const TODOS = ["eduardo", "gabriel", "gregori"];
 const COLUNAS = [
   { id: "backlog", nome: "Backlog" },
   { id: "afazer", nome: "A fazer" },
@@ -277,20 +277,20 @@ const CARDS = [
     pronto: "A partir da main, npm install e npm run dev funcionam e o package-lock.json está no Git.",
     nota: "Vem na PR dos Docs. Depois do merge, os três criam as branches ao mesmo tempo. Ninguém edita esses arquivos depois." },
 
-  { id: "T01", titulo: "Criar o projeto Supabase do time e convidar Gabriel e Eduardo", frente: "Banco", quem: ["gregori"], req: [], coluna: "afazer",
+  { id: "T01", titulo: "Criar o projeto Supabase do time e convidar Gabriel e Grégori", frente: "Banco", quem: ["eduardo"], req: [], coluna: "afazer",
     pronto: "Os três acessam o painel, e o schema.sql e o dados.sql rodaram sem erro no projeto do time.",
     nota: "É o projeto de integração. Cada um também desenvolve no próprio projeto Supabase, sem esperar este." },
-  { id: "T02", titulo: "Escrever scripts/criar-usuarios-teste.mjs", frente: "Banco", quem: ["gregori"], req: ["RF01", "RF05"], coluna: "afazer",
+  { id: "T02", titulo: "Escrever scripts/criar-usuarios-teste.mjs", frente: "Banco", quem: ["eduardo"], req: ["RF01", "RF05"], coluna: "afazer",
     pronto: "Num projeto vazio, o script cria os 9 usuários do dados.sql e, rodado de novo, não duplica nenhum." },
-  { id: "T03", titulo: "Escrever db/storage.sql com o bucket privado de anexos", frente: "Banco", quem: ["gregori"], req: ["RF16", "RF22"], coluna: "backlog",
+  { id: "T03", titulo: "Escrever db/storage.sql com o bucket privado de anexos", frente: "Banco", quem: ["eduardo"], req: ["RF16", "RF22"], coluna: "backlog",
     pronto: "Marcos sobe a receita do Theo em anexos/criancas/<id>/receita/, e Joana não consegue baixar esse arquivo.", decisao: "Bucket e políticas do Storage" },
-  { id: "T04", titulo: "Escrever db/agendamentos.sql: recorrências diárias e alerta de horário", frente: "Banco", quem: ["gregori"], req: ["RF17", "RF20", "RF22"], coluna: "backlog",
+  { id: "T04", titulo: "Escrever db/agendamentos.sql: recorrências diárias e alerta de horário", frente: "Banco", quem: ["eduardo"], req: ["RF17", "RF20", "RF22"], coluna: "backlog",
     pronto: "Rodar gerar_necessidades_recorrentes() duas vezes não duplica nada, e o alerta não sai para necessidade suspensa nem para atraso antes do horário.", decisao: "Antecedência e repetição do alerta (RF20)" },
-  { id: "T05", titulo: "Escrever db/realtime.sql para os avisos", frente: "Banco", quem: ["gregori"], req: ["RF11", "RF21"], coluna: "backlog",
+  { id: "T05", titulo: "Escrever db/realtime.sql para os avisos", frente: "Banco", quem: ["eduardo"], req: ["RF11", "RF21"], coluna: "backlog",
     pronto: "Uma ocorrência da Alice chega para a Joana inscrita no Realtime, e o Marcos não recebe." },
-  { id: "T06", titulo: "Escrever testes/banco/cenarios.sql", frente: "Banco", quem: ["gregori"], req: ["RF02", "RF13", "RF16", "RF19", "RF22"], coluna: "backlog",
+  { id: "T06", titulo: "Escrever testes/banco/cenarios.sql", frente: "Banco", quem: ["eduardo"], req: ["RF02", "RF13", "RF16", "RF19", "RF22"], coluna: "backlog",
     pronto: "Cada cenário termina com ok no SQL Editor: desfecho duplo bloqueado, medicação repetida às 10:00-03:00 e às 13:00Z, ausência posterior deixando N suspensa e Carla sem ver crianças." },
-  { id: "T07", titulo: "Escrever docs/07-ambiente.md", frente: "Banco", quem: ["gregori"], req: [], coluna: "backlog",
+  { id: "T07", titulo: "Escrever docs/07-ambiente.md", frente: "Banco", quem: ["eduardo"], req: [], coluna: "backlog",
     pronto: "Quem nunca abriu o projeto segue o passo a passo, cria o próprio Supabase de desenvolvimento e roda npm run dev sem erro." },
 
   { id: "T08", titulo: "Escrever lib/regras.js com os 25 casos de teste", frente: "Regras", quem: ["gabriel"], req: ["RF01", "RF08", "RF10", "RF12", "RF16", "RF17", "RF20", "RF22"], coluna: "afazer",
@@ -308,20 +308,20 @@ const CARDS = [
   { id: "T14", titulo: "Recorrências, anexos, ausências, ocorrências e notificações", frente: "API", quem: ["gabriel"], req: ["RF16", "RF17", "RF21", "RF22"], coluna: "backlog",
     pronto: "A série de 10h e 15h com medicação avulsa às 10h devolve só as 10h em horarios_ignorados, ausência com fim igual ao início dá 422 e a ocorrência gera aviso para Joana e Caio.", depende: "T08 e T09" },
 
-  { id: "T15", titulo: "Aplicar o tema SupaBaby e os componentes base", frente: "Telas", quem: ["eduardo"], req: [], coluna: "afazer",
+  { id: "T15", titulo: "Aplicar o tema SupaBaby e os componentes base", frente: "Telas", quem: ["gregori"], req: [], coluna: "afazer",
     pronto: "As 4 pílulas de situação têm ícone e rótulo, as barras inferior e lateral funcionam e o movimento respeita prefers-reduced-motion." },
-  { id: "T16", titulo: "Telas de acesso: login, pedir cadastro, aguardando e recusado", frente: "Telas", quem: ["eduardo"], req: ["RF01"], coluna: "afazer",
+  { id: "T16", titulo: "Telas de acesso: login, pedir cadastro, aguardando e recusado", frente: "Telas", quem: ["gregori"], req: ["RF01"], coluna: "afazer",
     pronto: "Com os perfis de exemplo, a Joana abre Hoje, senha errada mostra mensagem, o Rafael vê \"aguardando aprovação\" e o Bruno pode pedir de novo.", depende: "T15" },
-  { id: "T17", titulo: "Área dos pais: Hoje, crianças e ficha de saúde", frente: "Telas", quem: ["eduardo"], req: ["RF03", "RF04", "RF11"], coluna: "backlog",
+  { id: "T17", titulo: "Área dos pais: Hoje, crianças e ficha de saúde", frente: "Telas", quem: ["gregori"], req: ["RF03", "RF04", "RF11"], coluna: "backlog",
     pronto: "A agenda de exemplo do contrato aparece no modo celular, com a ocorrência no topo.", depende: "T15" },
-  { id: "T18", titulo: "Pais: nova necessidade, recorrência e ausência", frente: "Telas", quem: ["eduardo"], req: ["RF12", "RF14", "RF15", "RF16", "RF17", "RF22"], coluna: "backlog",
+  { id: "T18", titulo: "Pais: nova necessidade, recorrência e ausência", frente: "Telas", quem: ["gregori"], req: ["RF12", "RF14", "RF15", "RF16", "RF17", "RF22"], coluna: "backlog",
     pronto: "Medicação sem receita não envia, a Lara sem turma mostra o motivo e o aviso de horarios_ignorados aparece.", depende: "T15" },
-  { id: "T19", titulo: "Área do cuidador: Turma, Agora, rotina e ocorrência", frente: "Telas", quem: ["eduardo"], req: ["RF07", "RF08", "RF09", "RF10", "RF13", "RF18", "RF20", "RF21"], coluna: "backlog",
+  { id: "T19", titulo: "Área do cuidador: Turma, Agora, rotina e ocorrência", frente: "Telas", quem: ["gregori"], req: ["RF07", "RF08", "RF09", "RF10", "RF13", "RF18", "RF20", "RF21"], coluna: "backlog",
     pronto: "A necessidade atrasada vai ao topo com borda pulsando, não executada exige justificativa e \"Encerrar sono\" só aparece para o autor.", depende: "T15", decisao: "Antecedência e repetição do alerta (RF20)" },
-  { id: "T20", titulo: "Área da coordenação: painel, pedidos, turmas e cuidadores", frente: "Telas", quem: ["eduardo"], req: ["RF01", "RF05", "RF06"], coluna: "backlog",
+  { id: "T20", titulo: "Área da coordenação: painel, pedidos, turmas e cuidadores", frente: "Telas", quem: ["gregori"], req: ["RF01", "RF05", "RF06"], coluna: "backlog",
     pronto: "Aprovar um pedido tira ele da lista, e enturmar a Lara tira ela de \"sem turma\".", depende: "T15" },
 
-  { id: "T21", titulo: "Trocar os dados de exemplo pelas rotas reais", frente: "Integração", quem: ["gabriel", "eduardo"], req: [], coluna: "backlog", fase: true,
+  { id: "T21", titulo: "Trocar os dados de exemplo pelas rotas reais", frente: "Integração", quem: ["gabriel", "gregori"], req: [], coluna: "backlog", fase: true,
     pronto: "O fluxo completo funciona sem nenhum dado fixo no código.", depende: "PRs do Doc 1, Doc 2 e Doc 3 mergeadas" },
   { id: "T22", titulo: "Rodar os cenários do contrato pela API", frente: "Todos", quem: TODOS, req: [], coluna: "backlog", fase: true,
     pronto: "Os 6 cenários do 05-rotas.md passam pela API. Cada bug encontrado vira um card.", depende: "T21" },

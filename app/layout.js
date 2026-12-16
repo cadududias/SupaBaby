@@ -1,4 +1,4 @@
-// Layout inicial da base. A partir do merge, só o Eduardo (Doc 3) edita.
+// Layout inicial da base. A partir do merge, só o Grégori (Doc 3) edita.
 import "./globals.css";
 
 export const metadata = {
