@@ -5,14 +5,14 @@ import assert from 'node:assert/strict'
 import { createClient } from '@supabase/supabase-js'
 
 async function entrar(usuario) {
+  const email = usuario + '@supababy.test'
+  const password = process.env[email] || process.env.SENHA_USUARIOS_TESTE
+  assert(password, 'Defina SENHA_USUARIOS_TESTE ou a senha individual de ' + email)
   const cliente = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
     })
-  const { error } = await cliente.auth.signInWithPassword({
-    email: usuario + '@supababy.test',
-    password: process.env.SENHA_USUARIOS_TESTE,
-  })
+  const { error } = await cliente.auth.signInWithPassword({ email, password })
   if (error) throw error
   return cliente
 }
@@ -21,7 +21,6 @@ async function testar() {
   assert(process.argv[2], 'Informe o caminho de um PDF fictício.')
   const pdf = await readFile(process.argv[2])
   assert(pdf.length <= 5242880 && pdf.toString('ascii', 0, 5) === '%PDF-', 'Use um PDF de até 5 MB.')
-  assert(process.env.SENHA_USUARIOS_TESTE, 'Defina SENHA_USUARIOS_TESTE.')
   const marcos = await entrar('marcos')
   const joana = await entrar('joana')
   const { data: theo, error } = await marcos.from('criancas').select('id').eq('nome', 'Theo Oliveira').single()

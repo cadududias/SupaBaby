@@ -12,7 +12,7 @@ on conflict (id) do update set
   allowed_mime_types = excluded.allowed_mime_types;
 
 create or replace function public.crianca_do_anexo(p_nome text) returns bigint
-language sql immutable strict as $$
+language sql immutable strict set search_path = '' as $$
   -- Limita os dígitos significativos antes de converter, inclusive em caso de overflow.
   with caminho as (
     select substring(p_nome from '^criancas/0*([0-9]{1,19})/(receita|atestado)/[^/[:cntrl:]]+$') as id
