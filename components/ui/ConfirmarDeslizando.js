@@ -15,6 +15,7 @@ function prefereMenosMovimento() {
  * Arrastar para confirmar (ação importante do cuidador: atender, dar medicação).
  * - Mouse e toque: arraste o botão até o fim. Soltar antes volta ao começo.
  * - Teclado: Enter ou Espaço confirma, seta para a direita avança 20%, Home volta, Escape cancela.
+ * - rotuloAcessivel: nome do botão para leitor de tela (padrão: o rótulo); use quando houver vários na mesma tela.
  * - aoConfirmar: função (pode ser async). Se lançar erro (ErroApi), a mensagem aparece abaixo e o botão volta.
  * - Depois de confirmar, fica no estado "feito" e não pode ser usado de novo (cada horário só é atendido uma vez).
  * - Com prefers-reduced-motion, o botão vai direto ao destino, sem mola nem cutucada.
@@ -24,6 +25,7 @@ export default function ConfirmarDeslizando({
   rotuloConfirmado = "Confirmado",
   aoConfirmar,
   desabilitado = false,
+  rotuloAcessivel,
 }) {
   const trilho = useRef(null);
   const botao = useRef(null);
@@ -157,7 +159,7 @@ export default function ConfirmarDeslizando({
           style={{ transform: feito ? "none" : `translateX(${x}px)` }}
           disabled={desabilitado}
           aria-disabled={feito || desabilitado ? true : undefined}
-          aria-label={feito ? rotuloConfirmado : `${rotulo}: arraste ou ative o botão`}
+          aria-label={feito ? rotuloConfirmado : rotuloAcessivel ?? `${rotulo}: arraste ou ative o botão`}
           onPointerDown={aoPressionar}
           onPointerMove={aoMover}
           onPointerUp={aoSoltar}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { agora } from "@/lib/exemplos/api";
 import { ANTECEDENCIA_ALERTA_MIN, horaSP } from "@/lib/exemplos/regras-exemplo";
 import Cartao from "@/components/ui/Cartao";
@@ -17,6 +17,8 @@ export default function Agora() {
   const { recarregar, definir } = painel;
   const [relogio, setRelogio] = useState(() => agora());
   const [confirmacao, setConfirmacao] = useState("");
+  const [conflito, setConflito] = useState(null);
+  const campoConfirmacao = useRef(null);
 
   // Recalcula atrasos com o relógio e reconsulta a lista de tempos em tempos.
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function Agora() {
   const aoResolver = useCallback(({ item, resultado, registro }) => {
     // Atualiza só esta necessidade: o botão some na hora e a lista se reordena.
     definir((d) =>
-      d.map((p) => ({
+      d?.map((p) => ({
         ...p,
         necessidades: p.necessidades.map((n) =>
           n.id === item.necessidade.id
@@ -40,13 +42,23 @@ export default function Agora() {
               }
             : n,
         ),
-      })),
+      })) ?? d,
     );
-    setConfirmacao(`${item.crianca.nome}: ${item.necessidade.descricao} ${TEXTO_CONFIRMADO[resultado]}.`);
-  }, [definir]);
+    setConflito(null);
+    setConfirmacao(`${horaSP(agora())}: ${item.crianca.nome}, ${item.necessidade.descricao}, ${TEXTO_CONFIRMADO[resultado]}.`);
+    // O cartão sai da lista e leva o foco junto: o foco vai para a confirmação. A recarga troca o "bilhete" e
+    // descarta qualquer resposta mais velha que ainda estivesse a caminho (ela desfaria o registro na tela).
+    setTimeout(() => campoConfirmacao.current?.focus(), 0);
+    recarregar({ silencioso: true });
+  }, [definir, recarregar]);
 
-  // JA_REGISTRADA (409): outra pessoa registrou antes. A mensagem explica e a lista recarrega.
-  const aoConflito = useCallback(() => recarregar({ silencioso: true }), [recarregar]);
+  // JA_REGISTRADA (409) ou necessidade que saiu da agenda (404): a explicação fica na página, porque o cartão muda de lugar.
+  const aoConflito = useCallback((item, erro) => {
+    setConfirmacao("");
+    setConflito({ item, erro });
+    setTimeout(() => campoConfirmacao.current?.focus(), 0);
+    recarregar({ silencioso: true });
+  }, [recarregar]);
 
   const { abertas, registradas, semCriancas } = useMemo(() => {
     const itens = listarItens(painel.dados ?? [], relogio);
@@ -84,16 +96,29 @@ export default function Agora() {
               : abertas.some((i) => i.estado !== "suspensa") ? "Nada em atraso." : "Nada a fazer agora."}
             {" "}O aviso de horário começa {ANTECEDENCIA_ALERTA_MIN} minutos antes.
           </p>
-          <p className="sb-agora__confirmacao" role="status">{confirmacao}</p>
+          <p className="sb-agora__confirmacao" role="status" tabIndex={-1} ref={campoConfirmacao}>{confirmacao}</p>
+          {conflito && (
+            <MensagemErro erro={conflito.erro}>
+              <p>
+                {conflito.item.crianca.nome}, {conflito.item.necessidade.descricao}:{" "}
+                {conflito.erro.codigo === "JA_REGISTRADA"
+                  ? "outra pessoa já registrou o resultado. A lista foi atualizada."
+                  : "esta necessidade não está mais na agenda. A lista foi atualizada."}
+              </p>
+            </MensagemErro>
+          )}
 
           {abertas.length === 0 ? (
             <Cartao como="div" className="sb-vazio"><p>Nenhuma necessidade aberta hoje.</p></Cartao>
           ) : (
-            <ol className="sb-lista-agora" aria-label="Necessidades abertas, atrasadas primeiro">
+            <>
+            <h2 className="sb-so-leitor">Necessidades abertas, atrasadas primeiro</h2>
+            <ol className="sb-lista-agora">
               {abertas.map((item) => (
                 <NecessidadeCartao key={item.necessidade.id} item={item} aoResolver={aoResolver} aoConflito={aoConflito} />
               ))}
             </ol>
+            </>
           )}
 
           {registradas.length > 0 && (

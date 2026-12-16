@@ -33,7 +33,7 @@ const GRUPO = { atrasada: 0, proxima: 1, pendente: 2, suspensa: 3, atendida: 4, 
 
 /**
  * Lista da tela Agora: atrasadas no topo, depois as próximas, as pendentes e as suspensas; dentro de cada grupo,
- * por horário. As já registradas ficam à parte (ver `separar`).
+ * por horário. As já registradas ficam à parte (a tela Agora as separa por estado).
  */
 export function ordenarAgora(itens) {
   return [...itens].sort((a, b) => GRUPO[a.estado] - GRUPO[b.estado] || ms(a.necessidade.previsto_para) - ms(b.necessidade.previsto_para) || a.necessidade.id - b.necessidade.id);

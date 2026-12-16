@@ -2,10 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import {
-  encerrarSono, listarSonosAbertos, registrarAlimentacao, registrarFralda, registrarHumorAtividades, registrarOcorrencia,
+  agora, encerrarSono, listarSonosAbertos, registrarAlimentacao, registrarFralda, registrarHumorAtividades, registrarOcorrencia,
   registrarSono, buscarMe,
 } from "@/lib/exemplos/api";
-import { horaSP } from "@/lib/exemplos/regras-exemplo";
+import { diaSP, horaSP } from "@/lib/exemplos/regras-exemplo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
@@ -16,16 +16,18 @@ import useCarga from "@/components/pais/useCarga";
 import { primeiroNome, quandoTexto } from "@/components/pais/formatar";
 import Rostinho, { HUMORES } from "./Rostinho";
 import { agoraLocal, doCampo, instanteAgora } from "./tempo";
-import { diaSP } from "@/lib/exemplos/regras-exemplo";
-import { agora } from "@/lib/exemplos/api";
 
-/** Envio com estado: { enviando, erro, ok } e executar(função, textoDeSucesso). Impede envio duplo. */
-function useEnvio() {
+/**
+ * Envio com estado: { enviando, erro, ok } e executar(função, textoDeSucesso). Impede envio duplo.
+ * aoOcupar(true/false) avisa a tela, que trava a troca de criança e de tipo enquanto o registro viaja.
+ */
+function useEnvio(aoOcupar) {
   const [estado, setEstado] = useState({ enviando: false, erro: null, ok: "" });
   const ocupado = useRef(false);
   async function executar(funcao, textoOk) {
     if (ocupado.current) return false;
     ocupado.current = true;
+    aoOcupar?.(true);
     setEstado({ enviando: true, erro: null, ok: "" });
     try {
       await funcao();
@@ -36,9 +38,10 @@ function useEnvio() {
       return false;
     } finally {
       ocupado.current = false;
+      aoOcupar?.(false);
     }
   }
-  return { ...estado, executar, limpar: () => setEstado((e) => ({ ...e, ok: "", erro: null })) };
+  return { ...estado, executar };
 }
 
 function Resultado({ envio, erroLocal }) {
@@ -79,8 +82,8 @@ function Opcoes({ legenda, opcoes, valor, aoEscolher, obrigatorio }) {
 const QUALIDADES = [{ valor: "boa", rotulo: "Boa" }, { valor: "regular", rotulo: "Regular" }, { valor: "ruim", rotulo: "Ruim" }];
 
 // ---------- RF07: alimentação ----------
-export function FormAlimentacao({ crianca }) {
-  const envio = useEnvio();
+export function FormAlimentacao({ crianca, aoOcupar }) {
+  const envio = useEnvio(aoOcupar);
   const [horario, setHorario] = useState(agoraLocal);
   const [oferecido, setOferecido] = useState("");
   const [aceitacao, setAceitacao] = useState("");
@@ -140,8 +143,9 @@ function SonoAberto({ sono, meuId, aoEncerrar, desabilitado }) {
   );
 }
 
-export function FormSono({ crianca }) {
-  const envio = useEnvio();
+export function FormSono({ crianca, aoOcupar }) {
+  const envio = useEnvio(aoOcupar);
+  const envioPassado = useEnvio(aoOcupar); // formulário do sono que já terminou: o erro aparece junto dele
   const eu = useCarga(() => buscarMe(), "eu");
   const abertos = useCarga(() => listarSonosAbertos(crianca.id), `sonos-${crianca.id}`);
   const [inicio, setInicio] = useState("");
@@ -149,20 +153,20 @@ export function FormSono({ crianca }) {
   const [qualidade, setQualidade] = useState("");
 
   async function dormiu() {
-    if (await envio.executar(() => registrarSono(crianca.id, { inicio: instanteAgora() }), `${primeiroNome(crianca.nome)} dormiu. O sono ficou em aberto.`)) {
-      abertos.recarregar({ silencioso: true });
-    }
+    await envio.executar(() => registrarSono(crianca.id, { inicio: instanteAgora() }), `${primeiroNome(crianca.nome)} dormiu. O sono ficou em aberto.`);
+    abertos.recarregar({ silencioso: true });
   }
   async function acordou(sono, q) {
-    const ok = await envio.executar(
+    await envio.executar(
       () => encerrarSono(sono.id, { fim: instanteAgora(), qualidade: q || null }),
       `${primeiroNome(crianca.nome)} acordou. Sono encerrado às ${horaSP(agora())}.`,
     );
-    if (ok) abertos.recarregar({ silencioso: true });
+    // Recarrega também no erro: um 404 quer dizer que o sono já foi encerrado e não pode continuar na lista.
+    abertos.recarregar({ silencioso: true });
   }
   async function jaTerminou(e) {
     e.preventDefault();
-    const ok = await envio.executar(
+    const ok = await envioPassado.executar(
       () => registrarSono(crianca.id, { inicio: doCampo(inicio), fim: doCampo(fim), qualidade: qualidade || null }),
       "Sono registrado.",
     );
@@ -200,7 +204,8 @@ export function FormSono({ crianca }) {
             <Horario rotulo="Fim" valor={fim} aoMudar={setFim} />
           </div>
           <Opcoes legenda="Qualidade (opcional)" opcoes={QUALIDADES} valor={qualidade} aoEscolher={setQualidade} />
-          <BotaoAdesivo type="submit" disabled={envio.enviando}>Registrar sono</BotaoAdesivo>
+          <Resultado envio={envioPassado} />
+          <BotaoAdesivo type="submit" disabled={envioPassado.enviando || envio.enviando}>Registrar sono</BotaoAdesivo>
         </form>
       </details>
     </div>
@@ -208,8 +213,8 @@ export function FormSono({ crianca }) {
 }
 
 // ---------- RF09: fralda ----------
-export function FormFralda({ crianca }) {
-  const envio = useEnvio();
+export function FormFralda({ crianca, aoOcupar }) {
+  const envio = useEnvio(aoOcupar);
   const [horario, setHorario] = useState(agoraLocal);
   const [tipo, setTipo] = useState("");
   const [consistencia, setConsistencia] = useState("");
@@ -241,8 +246,8 @@ export function FormFralda({ crianca }) {
 }
 
 // ---------- RF10: humor e atividades ----------
-export function FormHumor({ crianca }) {
-  const envio = useEnvio();
+export function FormHumor({ crianca, aoOcupar }) {
+  const envio = useEnvio(aoOcupar);
   const [horario, setHorario] = useState(agoraLocal);
   const [humor, setHumor] = useState("");
   const [atividades, setAtividades] = useState("");
@@ -290,8 +295,8 @@ const TIPOS_OCORRENCIA = [
   { valor: "queda", rotulo: "Queda" }, { valor: "febre", rotulo: "Febre" }, { valor: "mordida", rotulo: "Mordida" }, { valor: "outro", rotulo: "Outro" },
 ];
 
-export function FormOcorrencia({ crianca }) {
-  const envio = useEnvio();
+export function FormOcorrencia({ crianca, aoOcupar }) {
+  const envio = useEnvio(aoOcupar);
   const idOutro = useId();
   const [horario, setHorario] = useState(agoraLocal);
   const [tipo, setTipo] = useState("");

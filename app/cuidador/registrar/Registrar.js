@@ -23,6 +23,7 @@ export default function Registrar() {
   const params = useSearchParams();
   const [escolhida, setEscolhida] = useState(Number(params.get("crianca")) || null);
   const [tipo, setTipo] = useState("alimentacao");
+  const [ocupado, setOcupado] = useState(false);
   const criancas = useCarga(() => listarCriancas(), "criancas-registrar");
   const lista = criancas.dados;
   const crianca = lista?.find((c) => c.id === escolhida) ?? lista?.[0] ?? null;
@@ -44,14 +45,18 @@ export default function Registrar() {
 
       {crianca && (
         <>
-          <SeletorCrianca criancas={lista} selecionada={crianca.id} aoEscolher={setEscolhida} />
-          <div className="sb-grupo sb-abas" role="group" aria-label="O que registrar">
-            {TIPOS.map((t) => (
-              <BotaoAdesivo key={t.valor} icone={t.icone} selecionado={t.valor === tipo} onClick={() => setTipo(t.valor)}>{t.rotulo}</BotaoAdesivo>
-            ))}
-          </div>
+          {/* Enquanto um registro viaja, trocar de criança ou de tipo desmontaria o formulário e esconderia a confirmação. */}
+          <fieldset className="sb-conjunto sb-sem-moldura" disabled={ocupado}>
+            <legend className="sb-so-leitor">Criança e tipo de registro</legend>
+            <SeletorCrianca criancas={lista} selecionada={crianca.id} aoEscolher={setEscolhida} />
+            <div className="sb-grupo sb-abas" role="group" aria-label="O que registrar">
+              {TIPOS.map((t) => (
+                <BotaoAdesivo key={t.valor} icone={t.icone} selecionado={t.valor === tipo} onClick={() => setTipo(t.valor)}>{t.rotulo}</BotaoAdesivo>
+              ))}
+            </div>
+          </fieldset>
           <Cartao titulo={`${atual.rotulo} de ${crianca.nome}`} className={tipo === "ocorrencia" ? "sb-cartao--alerta" : undefined}>
-            <atual.Form key={`${crianca.id}-${tipo}`} crianca={crianca} />
+            <atual.Form key={`${crianca.id}-${tipo}`} crianca={crianca} aoOcupar={setOcupado} />
           </Cartao>
         </>
       )}

@@ -24,7 +24,7 @@ const PILULA = {
 /**
  * Uma necessidade da tela Agora (RF13, RF18, RF20). `estado`: atrasada | proxima | pendente | suspensa | atendida | nao_executada.
  * Atrasada tem a borda laranja pulsando; "Atendida" é por arraste; "Não executada" pede a justificativa.
- * aoResolver(resultado) avisa a tela depois que o desfecho foi gravado. aoConflito() é chamado no 409 (a tela recarrega).
+ * aoResolver(resultado) avisa a tela depois que o desfecho foi gravado. aoConflito(item, erro) é chamado no 409 e no 404 (a tela avisa e recarrega).
  */
 export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
   const { crianca, necessidade: n, estado } = item;
@@ -38,14 +38,20 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
   const medicacao = n.categoria === "medicacao";
   const nome = primeiroNome(crianca.nome);
 
+  // 409 (já tem resultado) e 404 (a necessidade saiu da agenda): a tela avisa na página e recarrega a lista.
+  const conflito = (e) => e.codigo === "JA_REGISTRADA" || e.codigo === "NECESSIDADE_NAO_ENCONTRADA";
+
   async function atender() {
     setErro(null);
+    setEnviando(true);
     try {
       const r = await registrarDesfecho(n.id, { resultado: "atendida" });
       aoResolver({ item, resultado: "atendida", registro: r });
     } catch (e) {
-      if (e.codigo === "JA_REGISTRADA") aoConflito?.(e);
+      if (conflito(e)) aoConflito?.(item, e);
       throw e; // o ConfirmarDeslizando mostra a mensagem e devolve o botão
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -60,7 +66,7 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
       aoResolver({ item, resultado: "nao_executada", registro: r });
     } catch (err) {
       setErro(err);
-      if (err.codigo === "JA_REGISTRADA") aoConflito?.(err);
+      if (conflito(err)) aoConflito?.(item, err);
       else if (err.codigo === "JUSTIFICATIVA_OBRIGATORIA") campo.current?.focus();
     } finally {
       setEnviando(false);
@@ -114,9 +120,11 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
           <ConfirmarDeslizando
             rotulo={medicacao ? `Arraste: ${nome} tomou` : "Arraste: atendida"}
             rotuloConfirmado="Atendida"
+            rotuloAcessivel={`Marcar como atendida: ${rotuloCategoria} de ${crianca.nome} às ${horaSP(n.previsto_para)}. Arraste ou ative o botão`}
             aoConfirmar={atender}
+            desabilitado={enviando}
           />
-          <BotaoAdesivo icone="fechar" onClick={() => { setAbrindo(true); setTimeout(() => campo.current?.focus(), 0); }}>
+          <BotaoAdesivo id={`nao-executada-${n.id}`} icone="fechar" disabled={enviando} onClick={() => { setAbrindo(true); setTimeout(() => campo.current?.focus(), 0); }}>
             Não executada<span className="sb-so-leitor">: {rotuloCategoria} de {nome}</span>
           </BotaoAdesivo>
         </div>
@@ -136,7 +144,15 @@ export default function NecessidadeCartao({ item, aoResolver, aoConflito }) {
           {erro && <MensagemErro erro={erro} />}
           <div className="sb-formulario__acoes">
             <BotaoAdesivo type="submit" variante="primario" disabled={enviando}>{enviando ? "Salvando…" : "Salvar justificativa"}</BotaoAdesivo>
-            <BotaoAdesivo onClick={() => { setAbrindo(false); setErro(null); setJustificativa(""); }} disabled={enviando}>Voltar</BotaoAdesivo>
+            <BotaoAdesivo
+              onClick={() => {
+                setAbrindo(false); setErro(null); setJustificativa("");
+                setTimeout(() => document.getElementById(`nao-executada-${n.id}`)?.focus(), 0);
+              }}
+              disabled={enviando}
+            >
+              Voltar
+            </BotaoAdesivo>
           </div>
         </form>
       )}

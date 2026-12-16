@@ -1,6 +1,5 @@
 // Horário dos registros do cuidador: sempre o relógio de exemplo, em São Paulo.
-import { agora } from "@/lib/exemplos/api";
-import { isoLocalSP } from "@/lib/exemplos/api";
+import { agora, isoLocalSP } from "@/lib/exemplos/api";
 import { isoSP } from "@/lib/exemplos/regras-exemplo";
 
 /** "AAAA-MM-DDTHH:mm" de agora, para o valor de um datetime-local. */

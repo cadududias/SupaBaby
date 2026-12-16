@@ -60,8 +60,17 @@ export default function Turma() {
 
       {carga.dados && cartoes.length === 0 && (
         <Cartao como="div" className="sb-vazio">
-          <p><strong>Você ainda não tem turma.</strong></p>
-          <p>A coordenação precisa atribuir uma turma a você. Quando isso acontecer, as crianças aparecem aqui.</p>
+          {turmas.length > 0 ? (
+            <>
+              <p><strong>Sua turma ainda não tem crianças.</strong></p>
+              <p>Quando a coordenação enturmar crianças, elas aparecem aqui.</p>
+            </>
+          ) : (
+            <>
+              <p><strong>Você ainda não tem turma.</strong></p>
+              <p>A coordenação precisa atribuir uma turma a você. Quando isso acontecer, as crianças aparecem aqui.</p>
+            </>
+          )}
         </Cartao>
       )}
 
@@ -80,14 +89,14 @@ export default function Turma() {
                   <Pilula situacao="suspensa" rotulo="Ausente hoje" />
                 ) : (
                   <div className="sb-crianca-turma__contagem">
-                    <p className="sb-widget__numero" aria-label={`${pendentes} ${pendentes === 1 ? "pendência" : "pendências"}`}>{pendentes}</p>
-                    <p className="sb-widget__rotulo" aria-hidden="true">{pendentes === 1 ? "pendência" : "pendências"}</p>
+                    <p className="sb-widget__numero" aria-hidden="true">{pendentes}</p>
+                    <p className="sb-widget__rotulo"><span className="sb-so-leitor">{pendentes} </span>{pendentes === 1 ? "pendência" : "pendências"}</p>
                     {atrasadas > 0 && <Pilula situacao="atrasada" rotulo={`${atrasadas} em atraso`} />}
                   </div>
                 )}
                 <div className="sb-crianca-turma__acoes">
                   <BotaoAdesivo href="/cuidador/agora" icone="relogio">
-                    Ver agora<span className="sb-so-leitor"> de {primeiroNome(crianca.nome)}</span>
+                    Ver agora
                   </BotaoAdesivo>
                   <BotaoAdesivo href={`/cuidador/registrar?crianca=${crianca.id}`} icone="mais">
                     Registrar<span className="sb-so-leitor"> rotina de {primeiroNome(crianca.nome)}</span>
