@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupaBaby · Quadro de tasks</title>
+<meta name="claude:search" content="Quadro kanban compartilhado do time do SupaBaby, com as colunas Backlog, A fazer, Fazendo, Revisão e Pronto. Cada pessoa arrasta cards entre colunas, marca a task como feita e vê quem mudou e quando. Cards coloridos por responsável, no estilo de um quadro de tarefas como Trello.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#FFF8F0, #1E1521);
+  --papel: light-dark(#FFFFFF, #2A1F2E);
+  --ink: light-dark(#352338, #F7ECE6);
+  --apagado: light-dark(#76616F, #BCA9B6);
+  --fio: light-dark(#EADBD3, #43344A);
+  --fio-forte: light-dark(#D6BFB4, #5B4963);
+  --acao: light-dark(#C03448, #F06A7C);
+  --destaque: #FFC04A;
+  --suave: light-dark(#FFD8CB, #4B2D35);
+  --coluna: light-dark(#FFEDE5, #261C2A);
+  --feito: light-dark(#E7F5EA, #1F3626);
+  --feito-ink: light-dark(#1F6B36, #9ADDAD);
+  --aberta: light-dark(#FFF3D9, #3D311A);
+  --aberta-fio: light-dark(#F2D79C, #6B5526);
+  --gregori: #E9A21C;
+  --gabriel: light-dark(#C03448, #F06A7C);
+  --eduardo: light-dark(#5E4466, #B892C4);
+  --avatar-ink: light-dark(#FFFFFF, #1E1521);
+  --raio: 18px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Nunito", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+code { font-size: .88em; background: var(--coluna); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+main { max-width: 1480px; margin: 0 auto; padding: 24px 18px 64px; }
+
+header.topo { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.marca { display: flex; align-items: center; gap: 14px; }
+.marca svg { width: 56px; height: 56px; flex: none; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.05; font-weight: 900; margin: 0; }
+.sub { margin: 4px 0 0; color: var(--apagado); font-weight: 600; }
+.lado { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.regra { background: var(--papel); border: 2px solid var(--fio-forte); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; }
+.regra b { color: var(--acao); }
+.status { font-size: 13.5px; font-weight: 700; color: var(--apagado); display: flex; align-items: center; gap: 8px; }
+.status i { width: 10px; height: 10px; border-radius: 50%; background: var(--fio-forte); display: inline-block; }
+.status[data-modo=online] i { background: #2E9D52; }
+.status[data-modo=erro] i, .status[data-modo=leitura] i { background: var(--destaque); }
+
+.frentes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.frente { background: var(--papel); border: 2px solid var(--fio); border-top: 6px solid var(--cor); border-radius: var(--raio); padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; }
+.frente .avatar { grid-row: span 2; width: 46px; height: 46px; font-size: 16px; border: none; }
+.frente h2 { margin: 0; font-size: 18px; font-weight: 900; }
+.frente h2 small { color: var(--cor); font-weight: 900; margin-right: 6px; font-size: 15px; }
+.frente .papel { font-size: 14px; color: var(--apagado); font-weight: 700; }
+.frente .info { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; margin-top: 8px; }
+.barra { grid-column: 1 / -1; height: 9px; background: var(--coluna); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.barra span { display: block; height: 100%; background: var(--cor); border-radius: 99px; transition: width .3s; }
+
+.aviso-modo { background: var(--aberta); border: 2px solid var(--aberta-fio); border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 14px; margin-bottom: 14px; }
+.aviso-modo[hidden] { display: none; }
+
+.ferramentas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.chip { font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 44px; border: 2px solid var(--fio-forte); background: var(--papel); color: var(--ink); border-radius: 999px; padding: 6px 16px; display: inline-flex; align-items: center; gap: 8px; }
+.chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip .ponto { width: 11px; height: 11px; border-radius: 50%; background: var(--cor); }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+.rolagem { overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
+.quadro { display: grid; grid-template-columns: repeat(5, minmax(260px, 1fr)); gap: 12px; min-width: 1340px; }
+.coluna { scroll-snap-align: start; background: var(--coluna); border: 2px solid var(--fio); border-radius: var(--raio); padding: 10px; display: flex; flex-direction: column; min-height: 440px; }
+.coluna.alvo { border: 2px dashed var(--acao); }
+.coluna.recusa { animation: tremer .35s; border-color: var(--acao); }
+.coluna > header { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 6px 10px; }
+.coluna h3 { margin: 0; font-size: 17px; font-weight: 900; }
+.contagem { font-weight: 900; font-size: 13px; background: var(--papel); border: 2px solid var(--fio-forte); border-radius: 99px; padding: 0 9px; }
+.nota { font-size: 13px; font-weight: 800; color: var(--acao); padding: 0 6px 8px; margin-top: -6px; }
+.ocupacao { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px 10px; }
+.ocupacao span { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 1px 9px; border: 2px dashed var(--fio-forte); color: var(--apagado); }
+.ocupacao span.ocupado { border-style: solid; border-color: var(--cor); background: var(--cor); color: var(--avatar-ink); }
+.ocupacao span.ocupado.gregori { color: #352338; }
+.lista { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.vazio { color: var(--apagado); font-size: 13.5px; font-weight: 700; text-align: center; padding: 18px 8px; border: 2px dashed var(--fio-forte); border-radius: 14px; }
+
+.card { position: relative; background: var(--papel); border: 2px solid var(--fio); border-radius: 14px; padding: 10px 12px 10px 17px; cursor: pointer; transition: transform .15s, box-shadow .15s, opacity .2s; }
+.card[draggable=true] { cursor: grab; }
+.card::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 5px; border-radius: 0 4px 4px 0; background: var(--faixa); }
+.card:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--fio-forte); }
+.card.arrastando { opacity: .45; }
+.card.concluida { background: var(--feito); border-color: transparent; }
+.card.concluida .titulo { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--feito-ink); }
+.l1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cid { font-weight: 900; font-size: 13px; color: var(--apagado); }
+.titulo { font-weight: 800; font-size: 15px; margin: 3px 0 6px; line-height: 1.3; }
+.pronto { font-size: 13px; color: var(--apagado); margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pronto b { color: var(--ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tag { font-size: 11.5px; font-weight: 800; border-radius: 99px; padding: 1px 8px; background: var(--bg); border: 1.5px solid var(--fio); white-space: nowrap; }
+.tag.frente-t { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tag.decisao { background: var(--aberta); border-color: var(--aberta-fio); }
+.tag.fase { background: var(--suave); border-color: var(--suave); }
+.tag.pr { background: var(--feito); border-color: transparent; color: var(--feito-ink); }
+.rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed var(--fio); }
+.quem-mudou { font-size: 12px; color: var(--apagado); font-weight: 700; }
+.feita { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 800; cursor: pointer; min-height: 36px; padding: 2px 4px; }
+.feita input { width: 20px; height: 20px; accent-color: #2E9D52; cursor: pointer; margin: 0; }
+.feita input:disabled, .feita input:disabled + span { cursor: not-allowed; opacity: .6; }
+.avatares { display: flex; }
+.avatar { width: 27px; height: 27px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 900; font-size: 11px; color: var(--avatar-ink); background: var(--cor); border: 2px solid var(--papel); }
+.avatar.gregori { color: #352338; }
+.avatares .avatar + .avatar { margin-left: -8px; }
+
+section.apoio { margin-top: 34px; }
+section.apoio h2 { font-size: 24px; font-weight: 900; margin: 0 0 10px; line-height: 1.15; }
+section.apoio > p { max-width: 70ch; margin: 0 0 14px; }
+.passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; counter-reset: p; }
+.passos li { background: var(--papel); border: 2px solid var(--fio); border-radius: var(--raio); padding: 14px 16px 14px 54px; position: relative; counter-increment: p; font-size: 14.5px; }
+.passos li::before { content: counter(p); position: absolute; left: 14px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: var(--acao); color: var(--avatar-ink); font-weight: 900; display: grid; place-items: center; }
+.passos b { display: block; margin-bottom: 2px; }
+.abertas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.abertas div { background: var(--aberta); border: 2px solid var(--aberta-fio); border-radius: var(--raio); padding: 12px 14px; font-size: 14.5px; }
+.abertas b { display: block; }
+.scroll { overflow-x: auto; background: var(--papel); border: 2px solid var(--fio); border-radius: var(--raio); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1.5px solid var(--fio); }
+th { font-weight: 900; background: var(--coluna); }
+tr:last-child td { border-bottom: none; }
+td.cid { white-space: nowrap; }
+.situacao { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 1px 9px; background: var(--coluna); border: 1.5px solid var(--fio-forte); white-space: nowrap; }
+.situacao.pronto-s { background: var(--feito); color: var(--feito-ink); border-color: transparent; }
+
+dialog { border: 2px solid var(--fio-forte); border-radius: 22px; padding: 0; width: min(620px, 94vw); color: var(--ink); background: var(--papel); font: inherit; }
+dialog::backdrop { background: rgba(30, 21, 33, .5); }
+.d-topo { padding: 20px 22px 12px; border-bottom: 2px solid var(--fio); position: relative; }
+.d-topo::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px; border-radius: 20px 20px 0 0; background: var(--faixa); }
+.d-topo h2 { margin: 2px 0 8px; font-size: 22px; font-weight: 900; line-height: 1.25; }
+.d-corpo { padding: 16px 22px; display: grid; gap: 14px; max-height: 55vh; overflow-y: auto; }
+.d-corpo h4 { margin: 0 0 3px; font-size: 13px; font-weight: 900; color: var(--apagado); }
+.d-corpo p { margin: 0; }
+pre.formato { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; background: var(--bg); border: 2px solid var(--fio); border-radius: 12px; padding: 12px 14px; }
+.d-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 22px 18px; border-top: 2px solid var(--fio); }
+.mover { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px; }
+select, .btn { font: inherit; font-weight: 800; font-size: 16px; min-height: 44px; border-radius: 12px; padding: 6px 14px; border: 2px solid var(--fio-forte); background: var(--papel); color: var(--ink); }
+.btn { cursor: pointer; }
+.btn.primario { background: var(--acao); border-color: var(--acao); color: var(--avatar-ink); }
+
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 160%); z-index: 20; background: var(--ink); color: var(--bg); font-weight: 800; padding: 12px 18px; border-radius: 14px; max-width: min(560px, 92vw); transition: transform .25s; }
+.toast.ver { transform: translate(-50%, 0); }
+
+@keyframes tremer { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 700px) { .lado { align-items: flex-start; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div class="marca">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 43)"><circle cy="-29" r="13" fill="#C03448"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(36)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(72)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(108)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(144)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(180)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(216)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(252)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(288)"/><circle cy="-29" r="13" fill="#C03448" transform="rotate(324)"/></g><circle cx="50" cy="43" r="29" fill="#FFC04A"/><g transform="translate(5 -4) scale(0.9)"><circle cx="39" cy="48" r="3.4" fill="#352338"/><circle cx="61" cy="48" r="3.4" fill="#352338"/><path d="M42 59Q50 68 58 59" fill="none" stroke="#352338" stroke-width="3.6" stroke-linecap="round"/></g><circle cx="31" cy="48" r="4" fill="#FFD8CB"/><circle cx="69" cy="48" r="4" fill="#FFD8CB"/><g transform="translate(10 20) scale(0.8)"><path d="M52 54L33 76Q30 81 36 81H47L44 94Q44 100 49 95L70 71Q73 66 68 66H56L58 55Q58 49 52 54" fill="#352338"/></g></svg>
+      <div>
+        <h1>SupaBaby · Quadro de tasks</h1>
+        <p class="sub">Implementação do app (Next.js + Supabase) a partir dos docs aprovados</p>
+      </div>
+    </div>
+    <div class="lado">
+      <span class="regra">Regra do quadro: <b>no máximo 1 card por pessoa em Fazendo</b></span>
+      <span class="status" id="status" data-modo="carregando"><i></i><span id="status-txt">Conectando ao quadro compartilhado…</span></span>
+    </div>
+  </header>
+
+  <div class="frentes" id="frentes"></div>
+  <p class="aviso-modo" id="aviso-modo" hidden></p>
+
+  <div class="ferramentas" role="group" aria-label="Filtrar por pessoa" id="filtros"></div>
+
+  <div class="rolagem">
+    <div class="quadro" id="quadro"></div>
+  </div>
+
+  <section class="apoio">
+    <h2>Os três começam juntos e nunca mexem no mesmo arquivo</h2>
+    <p>O modelo de dados (<code>03-modelo-de-dados.md</code>) e o contrato de rotas (<code>05-rotas.md</code>) já estão prontos. A base comum chega antes, na PR dos Docs. Depois, ninguém espera ninguém, e as peças se encaixam na Fase 2.</p>
+    <ol class="passos">
+      <li><b>A PR dos Docs traz a base (T00)</b>O <code>package.json</code> já vem com todas as dependências, junto com o <code>package-lock.json</code>, o cliente Supabase e o layout inicial.</li>
+      <li><b>Os três criam a branch a partir da main</b>Depois do merge da PR dos Docs, cada um cria a própria branch ao mesmo tempo: <code>doc-1/banco-e-infra</code>, <code>doc-2/regras-e-api</code> e <code>doc-3/telas</code>.</li>
+      <li><b>Cada um testa sozinho</b>Grégori usa o projeto Supabase do time. Gabriel usa um projeto próprio com <code>schema.sql</code> e <code>dados.sql</code>. Eduardo usa os dados de exemplo do contrato.</li>
+      <li><b>PRs em qualquer ordem</b>Como os arquivos não se cruzam, as três PRs entram sem conflito. Depois delas vêm os cards da Fase 2 (T21 a T23).</li>
+    </ol>
+  </section>
+
+  <section class="apoio">
+    <h2>Quem mexe em qual arquivo</h2>
+    <p>Cada arquivo tem um único dono. Se precisar de uma dependência nova ou de mudar um arquivo de outra pessoa, não edite: crie um card no Backlog e avise o time.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Quem</th><th>Cria e edita só isto</th><th>Não edita</th></tr></thead>
+        <tbody>
+          <tr><td><b>Grégori</b> · Doc 1</td><td><code>db/storage.sql</code>, <code>db/agendamentos.sql</code>, <code>db/realtime.sql</code>, <code>scripts/**</code>, <code>testes/banco/**</code>, <code>docs/07-ambiente.md</code></td><td>Tudo o que é de Gabriel, de Eduardo ou da base</td></tr>
+          <tr><td><b>Gabriel</b> · Doc 2</td><td><code>lib/regras.js</code>, <code>testes/regras.test.js</code>, <code>lib/api/**</code>, <code>app/api/**</code></td><td>Tudo o que é de Grégori, de Eduardo ou da base</td></tr>
+          <tr><td><b>Eduardo</b> · Doc 3</td><td><code>app/**</code> exceto <code>app/api/**</code> (inclui <code>layout.js</code>, <code>globals.css</code> e <code>page.js</code>), <code>components/**</code>, <code>lib/exemplos/**</code>, <code>public/**</code></td><td>Tudo o que é de Grégori, de Gabriel ou da base</td></tr>
+          <tr><td><b>Base</b> · T00</td><td><code>package.json</code>, <code>package-lock.json</code>, <code>next.config.mjs</code>, <code>jsconfig.json</code>, <code>proxy.js</code>, <code>lib/supabase/**</code>, <code>.gitignore</code>, <code>.env.example</code>, <code>README.md</code>, <code>db/schema.sql</code>, <code>db/dados.sql</code>, <code>docs/**</code> (exceto <code>docs/07-ambiente.md</code>), <code>prototipo/**</code>, <code>Identidade visual/**</code></td><td>Ninguém edita na Fase 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="apoio">
+    <h2>Quatro decisões em aberto travam cards</h2>
+    <div class="abertas">
+      <div><b>Antecedência e repetição do alerta (RF20)</b>Afeta T04 e T19. O protótipo usa 15 minutos só para a demonstração.</div>
+      <div><b>Bucket e políticas do Storage</b>Afeta T03 e T14. Ainda não estão no <code>schema.sql</code> (decisão 10 do modelo de dados).</div>
+      <div><b>Primeiro acesso do cuidador</b>Afeta T10. O contrato diz que o modo de entrega do primeiro acesso ainda precisa ser definido.</div>
+      <div><b>Itens da biblioteca de design</b>Afeta T15 a T20. Vários itens do <code>04-layout-e-design.md</code> são da conta do Gabriel. Sem eles, a referência é o <code>prototipo/</code>.</div>
+    </div>
+  </section>
+
+  <section class="apoio">
+    <h2>Todos os cards</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>ID</th><th>Card</th><th>Responsável</th><th>Requisitos</th><th>Pronto quando</th><th>Coluna</th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="d-titulo">
+  <div class="d-topo" id="d-topo">
+    <div class="cid" id="d-id"></div>
+    <h2 id="d-titulo"></h2>
+    <div class="tags" id="d-tags"></div>
+  </div>
+  <div class="d-corpo" id="d-corpo"></div>
+  <div class="d-acoes">
+    <label class="mover">Mover para <select id="d-coluna"></select></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" type="button" id="d-copiar">Copiar card</button>
+      <button class="btn primario" type="button" id="d-fechar">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const PESSOAS = {
+  gregori: { nome: "Grégori", sigla: "Gr", cor: "var(--gregori)", doc: "Doc 1", frente: "Banco e infraestrutura (Supabase)", branch: "doc-1/banco-e-infra" },
+  gabriel: { nome: "Gabriel", sigla: "Ga", cor: "var(--gabriel)", doc: "Doc 2", frente: "Regras de negócio e API", branch: "doc-2/regras-e-api" },
+  eduardo: { nome: "Eduardo", sigla: "Ed", cor: "var(--eduardo)", doc: "Doc 3", frente: "Telas", branch: "doc-3/telas" }
+};
+const TODOS = ["gregori", "gabriel", "eduardo"];
+const COLUNAS = [
+  { id: "backlog", nome: "Backlog" },
+  { id: "afazer", nome: "A fazer" },
+  { id: "fazendo", nome: "Fazendo" },
+  { id: "revisao", nome: "Revisão" },
+  { id: "pronto", nome: "Pronto" }
+];
+const NOME_COLUNA = Object.fromEntries(COLUNAS.map(c => [c.id, c.nome]));
+
+const CARDS = [
+  { id: "D01", titulo: "Requisitos funcionais RF01 a RF22", frente: "Docs", quem: ["gabriel"], pr: "PR #2", coluna: "pronto", fixo: true },
+  { id: "D02", titulo: "Fluxogramas em Mermaid", frente: "Docs", quem: ["gregori"], pr: "PR #3", coluna: "pronto", fixo: true },
+  { id: "D03", titulo: "Modelo de dados, schema.sql e dados.sql", frente: "Docs", quem: ["gabriel"], pr: "PR #4", coluna: "pronto", fixo: true },
+  { id: "D04", titulo: "Identidade visual e protótipo navegável", frente: "Docs", quem: ["eduardo"], pr: "PR #5", coluna: "pronto", fixo: true },
+  { id: "D05", titulo: "Animações e interações do protótipo", frente: "Docs", quem: ["gabriel"], pr: "PRs #6 e #8", coluna: "pronto", fixo: true },
+  { id: "D06", titulo: "Contrato de rotas e regras de negócio", frente: "Docs", quem: ["eduardo"], pr: "PR #7", coluna: "pronto", fixo: true },
+  { id: "D07", titulo: "Layout e design", frente: "Docs", quem: ["gabriel"], pr: "PR #9", coluna: "pronto", fixo: true },
+
+  { id: "T00", titulo: "Base do projeto: Next.js, dependências e cliente Supabase", frente: "Base", quem: TODOS, req: [], coluna: "revisao",
+    pronto: "A partir da main, npm install e npm run dev funcionam e o package-lock.json está no Git.",
+    nota: "Vem na PR dos Docs. Depois do merge, os três criam as branches ao mesmo tempo. Ninguém edita esses arquivos depois." },
+
+  { id: "T01", titulo: "Criar o projeto Supabase do time e convidar Gabriel e Eduardo", frente: "Banco", quem: ["gregori"], req: [], coluna: "afazer",
+    pronto: "Os três acessam o painel, e o schema.sql e o dados.sql rodaram sem erro no projeto do time.",
+    nota: "É o projeto de integração. Cada um também desenvolve no próprio projeto Supabase, sem esperar este." },
+  { id: "T02", titulo: "Escrever scripts/criar-usuarios-teste.mjs", frente: "Banco", quem: ["gregori"], req: ["RF01", "RF05"], coluna: "afazer",
+    pronto: "Num projeto vazio, o script cria os 9 usuários do dados.sql e, rodado de novo, não duplica nenhum." },
+  { id: "T03", titulo: "Escrever db/storage.sql com o bucket privado de anexos", frente: "Banco", quem: ["gregori"], req: ["RF16", "RF22"], coluna: "backlog",
+    pronto: "Marcos sobe a receita do Theo em anexos/criancas/<id>/receita/, e Joana não consegue baixar esse arquivo.", decisao: "Bucket e políticas do Storage" },
+  { id: "T04", titulo: "Escrever db/agendamentos.sql: recorrências diárias e alerta de horário", frente: "Banco", quem: ["gregori"], req: ["RF17", "RF20", "RF22"], coluna: "backlog",
+    pronto: "Rodar gerar_necessidades_recorrentes() duas vezes não duplica nada, e o alerta não sai para necessidade suspensa nem para atraso antes do horário.", decisao: "Antecedência e repetição do alerta (RF20)" },
+  { id: "T05", titulo: "Escrever db/realtime.sql para os avisos", frente: "Banco", quem: ["gregori"], req: ["RF11", "RF21"], coluna: "backlog",
+    pronto: "Uma ocorrência da Alice chega para a Joana inscrita no Realtime, e o Marcos não recebe." },
+  { id: "T06", titulo: "Escrever testes/banco/cenarios.sql", frente: "Banco", quem: ["gregori"], req: ["RF02", "RF13", "RF16", "RF19", "RF22"], coluna: "backlog",
+    pronto: "Cada cenário termina com ok no SQL Editor: desfecho duplo bloqueado, medicação repetida às 10:00-03:00 e às 13:00Z, ausência posterior deixando N suspensa e Carla sem ver crianças." },
+  { id: "T07", titulo: "Escrever docs/07-ambiente.md", frente: "Banco", quem: ["gregori"], req: [], coluna: "backlog",
+    pronto: "Quem nunca abriu o projeto segue o passo a passo, cria o próprio Supabase de desenvolvimento e roda npm run dev sem erro." },
+
+  { id: "T08", titulo: "Escrever lib/regras.js com os 25 casos de teste", frente: "Regras", quem: ["gabriel"], req: ["RF01", "RF08", "RF10", "RF12", "RF16", "RF17", "RF20", "RF22"], coluna: "afazer",
+    pronto: "npm test passa nos 25 casos da tabela do 05-rotas.md." },
+  { id: "T09", titulo: "Base da API em lib/api/ e GET /api/me", frente: "API", quem: ["gabriel"], req: ["RF01", "RF02"], coluna: "afazer",
+    pronto: "Sem sessão a rota devolve 401 com SEM_SESSAO, e o Rafael recebe status_cadastro pendente." },
+  { id: "T10", titulo: "/api/pedidos-cadastro, /api/turmas e /api/cuidadores", frente: "API", quem: ["gabriel"], req: ["RF01", "RF05", "RF06"], coluna: "backlog",
+    pronto: "Um segundo pedido pendente dá 409, a Ana recebe 403 ao criar turma, nome repetido dá 409 e o cuidador novo nasce aprovado e sem turma.", depende: "T09", decisao: "Primeiro acesso do cuidador" },
+  { id: "T11", titulo: "/api/criancas, enturmação e ficha de saúde", frente: "API", quem: ["gabriel"], req: ["RF02", "RF03", "RF04", "RF06"], coluna: "backlog",
+    pronto: "Carla recebe 200 [], Marcos recebe 404 ao abrir a Alice e turma_id junto com sem_turma dá 400.", depende: "T09" },
+  { id: "T12", titulo: "Rotas da rotina e GET /api/criancas/[id]/agenda", frente: "API", quem: ["gabriel"], req: ["RF07", "RF08", "RF09", "RF10", "RF11"], coluna: "backlog",
+    pronto: "O sono aberto às 23h50 volta com o mesmo ID às 00h10, outro cuidador recebe 403 ao encerrar e a agenda sai no formato do contrato.", depende: "T08 e T09" },
+  { id: "T13", titulo: "POST /api/criancas/[id]/necessidades e POST /api/necessidades/[id]/desfecho", frente: "API", quem: ["gabriel"], req: ["RF12", "RF13", "RF14", "RF15", "RF16", "RF18", "RF19"], coluna: "backlog",
+    pronto: "Dois cuidadores ao mesmo tempo geram um 201 e um 409, não executada sem justificativa dá 422 e a mesma medicação às 10:00-03:00 e às 13:00Z dá 201 e 409.", depende: "T08 e T09" },
+  { id: "T14", titulo: "Recorrências, anexos, ausências, ocorrências e notificações", frente: "API", quem: ["gabriel"], req: ["RF16", "RF17", "RF21", "RF22"], coluna: "backlog",
+    pronto: "A série de 10h e 15h com medicação avulsa às 10h devolve só as 10h em horarios_ignorados, ausência com fim igual ao início dá 422 e a ocorrência gera aviso para Joana e Caio.", depende: "T08 e T09" },
+
+  { id: "T15", titulo: "Aplicar o tema SupaBaby e os componentes base", frente: "Telas", quem: ["eduardo"], req: [], coluna: "afazer",
+    pronto: "As 4 pílulas de situação têm ícone e rótulo, as barras inferior e lateral funcionam e o movimento respeita prefers-reduced-motion." },
+  { id: "T16", titulo: "Telas de acesso: login, pedir cadastro, aguardando e recusado", frente: "Telas", quem: ["eduardo"], req: ["RF01"], coluna: "afazer",
+    pronto: "Com os perfis de exemplo, a Joana abre Hoje, senha errada mostra mensagem, o Rafael vê \"aguardando aprovação\" e o Bruno pode pedir de novo.", depende: "T15" },
+  { id: "T17", titulo: "Área dos pais: Hoje, crianças e ficha de saúde", frente: "Telas", quem: ["eduardo"], req: ["RF03", "RF04", "RF11"], coluna: "backlog",
+    pronto: "A agenda de exemplo do contrato aparece no modo celular, com a ocorrência no topo.", depende: "T15" },
+  { id: "T18", titulo: "Pais: nova necessidade, recorrência e ausência", frente: "Telas", quem: ["eduardo"], req: ["RF12", "RF14", "RF15", "RF16", "RF17", "RF22"], coluna: "backlog",
+    pronto: "Medicação sem receita não envia, a Lara sem turma mostra o motivo e o aviso de horarios_ignorados aparece.", depende: "T15" },
+  { id: "T19", titulo: "Área do cuidador: Turma, Agora, rotina e ocorrência", frente: "Telas", quem: ["eduardo"], req: ["RF07", "RF08", "RF09", "RF10", "RF13", "RF18", "RF20", "RF21"], coluna: "backlog",
+    pronto: "A necessidade atrasada vai ao topo com borda pulsando, não executada exige justificativa e \"Encerrar sono\" só aparece para o autor.", depende: "T15", decisao: "Antecedência e repetição do alerta (RF20)" },
+  { id: "T20", titulo: "Área da coordenação: painel, pedidos, turmas e cuidadores", frente: "Telas", quem: ["eduardo"], req: ["RF01", "RF05", "RF06"], coluna: "backlog",
+    pronto: "Aprovar um pedido tira ele da lista, e enturmar a Lara tira ela de \"sem turma\".", depende: "T15" },
+
+  { id: "T21", titulo: "Trocar os dados de exemplo pelas rotas reais", frente: "Integração", quem: ["gabriel", "eduardo"], req: [], coluna: "backlog", fase: true,
+    pronto: "O fluxo completo funciona sem nenhum dado fixo no código.", depende: "PRs do Doc 1, Doc 2 e Doc 3 mergeadas" },
+  { id: "T22", titulo: "Rodar os cenários do contrato pela API", frente: "Todos", quem: TODOS, req: [], coluna: "backlog", fase: true,
+    pronto: "Os 6 cenários do 05-rotas.md passam pela API. Cada bug encontrado vira um card.", depende: "T21" },
+  { id: "T23", titulo: "Ensaiar a demonstração", frente: "Todos", quem: TODOS, req: [], coluna: "backlog", fase: true,
+    pronto: "O roteiro do protótipo roda do zero, sem erro no console.", depende: "T22" }
+];
+const porId = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+// Estado compartilhado: só o que mudou em relação à coluna inicial.
+const estado = {};      // id -> { coluna, por, em }
+const nomes = {};       // user id -> nome
+let modo = "carregando"; // carregando | online | leitura | local | erro
+let podeEditar = false;
+let db = null, user = null, meuId = null;
+let filtro = "todos";
+let arrastado = null, renderPendente = false, abertoId = null;
+const filas = {};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const colunaDe = c => (estado[c.id] && estado[c.id].coluna) || c.coluna;
+const faixa = quem => quem.length === 1 ? PESSOAS[quem[0]].cor
+  : `linear-gradient(${quem.map((p, i) => `${PESSOAS[p].cor} ${i * 100 / quem.length}% ${(i + 1) * 100 / quem.length}%`).join(", ")})`;
+const nomesDe = quem => quem.length === 3 ? "Todos" : quem.map(p => PESSOAS[p].nome).join(" e ");
+const avatares = quem => `<span class="avatares">${quem.map(p => `<span class="avatar ${p}" style="--cor:${PESSOAS[p].cor}" title="${PESSOAS[p].nome}">${PESSOAS[p].sigla}</span>`).join("")}</span>`;
+
+function quando(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function linhaMudanca(c) {
+  const e = estado[c.id];
+  if (!e || !e.em) return "";
+  const quem = e.por ? (nomes[e.por] || "alguém do time") : "";
+  const acao = colunaDe(c) === "pronto" ? "Feita" : "Movida";
+  return `${acao}${quem ? " por " + esc(quem) : ""} · ${esc(quando(e.em))}`;
+}
+
+function htmlCard(c) {
+  const col = colunaDe(c);
+  const tags = [];
+  tags.push(c.fixo ? `<span class="tag pr">${esc(c.pr)}</span>` : `<span class="tag frente-t">${esc(c.frente)}</span>`);
+  (c.req || []).slice(0, 4).forEach(r => tags.push(`<span class="tag">${r}</span>`));
+  if ((c.req || []).length > 4) tags.push(`<span class="tag">+${c.req.length - 4}</span>`);
+  if (c.decisao) tags.push(`<span class="tag decisao">decisão em aberto</span>`);
+  if (c.fase) tags.push(`<span class="tag fase">Fase 2</span>`);
+  const rodape = c.fixo ? "" : `<div class="rodape">
+      <span class="quem-mudou">${linhaMudanca(c)}</span>
+      <label class="feita"><input type="checkbox" data-feita="${c.id}" ${col === "pronto" ? "checked" : ""} ${podeEditar ? "" : "disabled"}><span>Feita</span></label>
+    </div>`;
+  return `<article class="card${col === "pronto" && !c.fixo ? " concluida" : ""}" ${podeEditar && !c.fixo ? 'draggable="true"' : ""} tabindex="0" data-id="${c.id}" style="--faixa:${faixa(c.quem)}" aria-label="${c.id} ${esc(c.titulo)}, ${nomesDe(c.quem)}">
+    <div class="l1"><span class="cid">${c.id}</span>${avatares(c.quem)}</div>
+    <div class="titulo">${esc(c.titulo)}</div>
+    ${c.pronto ? `<p class="pronto"><b>Pronto quando:</b> ${esc(c.pronto)}</p>` : ""}
+    <div class="tags">${tags.join("")}</div>
+    ${rodape}
+  </article>`;
+}
+
+const visivel = c => filtro === "todos" || c.quem.includes(filtro);
+
+function renderQuadro() {
+  if (arrastado) { renderPendente = true; return; }
+  document.getElementById("quadro").innerHTML = COLUNAS.map(col => {
+    const lista = CARDS.filter(c => colunaDe(c) === col.id);
+    const vis = lista.filter(visivel);
+    let extra = "";
+    if (col.id === "fazendo") {
+      extra = `<div class="nota">Máximo de 1 card por pessoa</div><div class="ocupacao">${TODOS.map(p => {
+        const oc = lista.some(c => c.quem.includes(p));
+        return `<span class="${oc ? "ocupado " + p : ""}" style="--cor:${PESSOAS[p].cor}">${PESSOAS[p].nome}</span>`;
+      }).join("")}</div>`;
+    }
+    return `<section class="coluna" data-coluna="${col.id}" aria-label="${col.nome}">
+      <header><h3>${col.nome}</h3><span class="contagem">${vis.length}</span></header>${extra}
+      <div class="lista">${vis.length ? vis.map(htmlCard).join("") : `<div class="vazio">${podeEditar ? "Arraste um card para cá" : "Nenhum card"}</div>`}</div>
+    </section>`;
+  }).join("");
+}
+
+function renderFrentes() {
+  document.getElementById("frentes").innerHTML = TODOS.map(p => {
+    const pe = PESSOAS[p];
+    const meus = CARDS.filter(c => !c.fixo && !c.fase && c.quem.length === 1 && c.quem[0] === p);
+    const feitos = meus.filter(c => colunaDe(c) === "pronto").length;
+    return `<div class="frente" style="--cor:${pe.cor}">
+      <span class="avatar ${p}" style="--cor:${pe.cor}">${pe.sigla}</span>
+      <h2><small>${pe.doc}</small>${pe.nome}</h2>
+      <div class="papel">${pe.frente}</div>
+      <div class="info"><span>Cards <b>${meus[0].id} a ${meus[meus.length - 1].id}</b></span><span>Branch <code>${pe.branch}</code></span><span><b>${feitos}</b> de ${meus.length} feitas</span></div>
+      <div class="barra"><span style="width:${feitos / meus.length * 100}%"></span></div>
+    </div>`;
+  }).join("");
+}
+
+function renderFiltros() {
+  const ops = [["todos", "Todos", null], ...TODOS.map(p => [p, PESSOAS[p].nome, PESSOAS[p].cor])];
+  document.getElementById("filtros").innerHTML = ops.map(([id, nome, cor]) =>
+    `<button class="chip" type="button" data-filtro="${id}" aria-pressed="${filtro === id}" ${cor ? `style="--cor:${cor}"` : ""}>${cor ? '<span class="ponto"></span>' : ""}${nome}</button>`).join("");
+}
+
+function renderTabela() {
+  document.getElementById("tabela").innerHTML = CARDS.filter(c => !c.fixo).map(c => {
+    const col = colunaDe(c);
+    return `<tr><td class="cid"><b>${c.id}</b></td><td>${esc(c.titulo)}</td><td>${nomesDe(c.quem)}</td><td>${(c.req || []).join(", ") || "—"}</td><td>${esc(c.pronto)}</td>
+      <td><span class="situacao${col === "pronto" ? " pronto-s" : ""}">${NOME_COLUNA[col]}</span></td></tr>`;
+  }).join("");
+}
+
+function renderTudo() { renderFrentes(); renderFiltros(); renderQuadro(); renderTabela(); if (abertoId) preencherDialogo(abertoId); }
+
+function setModo(m, texto, aviso) {
+  modo = m;
+  const st = document.getElementById("status");
+  st.dataset.modo = m;
+  document.getElementById("status-txt").textContent = texto;
+  const av = document.getElementById("aviso-modo");
+  av.hidden = !aviso;
+  av.textContent = aviso || "";
+}
+
+let tToast;
+function avisar(t) {
+  const el = document.getElementById("toast");
+  el.textContent = t;
+  el.classList.add("ver");
+  clearTimeout(tToast);
+  tToast = setTimeout(() => el.classList.remove("ver"), 3800);
+}
+
+function conflitoFazendo(c) {
+  for (const p of c.quem) {
+    const outro = CARDS.find(o => o.id !== c.id && colunaDe(o) === "fazendo" && o.quem.includes(p));
+    if (outro) return { pessoa: PESSOAS[p].nome, card: outro };
+  }
+  return null;
+}
+
+function mover(id, destino) {
+  const c = porId[id];
+  if (!c || c.fixo || !podeEditar || !NOME_COLUNA[destino]) return false;
+  if (colunaDe(c) === destino) return true;
+  if (destino === "fazendo") {
+    const conf = conflitoFazendo(c);
+    if (conf) {
+      avisar(`${conf.pessoa} já tem o ${conf.card.id} em Fazendo. Mova esse card antes de puxar outro.`);
+      const col = document.querySelector('[data-coluna="fazendo"]');
+      if (col) { col.classList.remove("recusa"); void col.offsetWidth; col.classList.add("recusa"); }
+      return false;
+    }
+  }
+  estado[id] = { coluna: destino, por: meuId, em: new Date().toISOString() };
+  renderTudo();
+  salvar(id);
+  return true;
+}
+
+function salvar(id) {
+  if (modo === "local") {
+    try { localStorage.setItem("supababy-quadro-v2", JSON.stringify(estado)); } catch (e) {}
+    return;
+  }
+  if (!db) return;
+  filas[id] = (filas[id] || Promise.resolve()).then(() => {
+    const e = estado[id];
+    return db.doc("cards/" + id).set({ coluna: e.coluna, por: e.por || null, em: e.em });
+  }).catch(err => {
+    if (err && err.code === "invalid_argument") {
+      podeEditar = false;
+      setModo("leitura", "Somente leitura", "Seu acesso a este quadro é só de leitura. Peça ao dono do quadro acesso de Contribuidor ou Editor para mover e marcar cards.");
+      renderTudo();
+    } else {
+      avisar("Não foi possível salvar a mudança. Confira a conexão e tente de novo.");
+    }
+  });
+}
+
+async function atualizarNomes() {
+  if (!user || typeof user.profiles !== "function") return;
+  const ids = [...new Set(Object.values(estado).map(e => e.por).filter(Boolean))].filter(id => !(id in nomes));
+  if (!ids.length) return;
+  try {
+    const ps = await user.profiles(ids);
+    ids.forEach(id => { nomes[id] = (ps && ps[id] && ps[id].name) || ""; });
+    renderQuadro();
+  } catch (e) {}
+}
+
+// Diálogo
+function preencherDialogo(id) {
+  const c = porId[id];
+  const col = colunaDe(c);
+  document.getElementById("d-topo").style.setProperty("--faixa", faixa(c.quem));
+  document.getElementById("d-id").textContent = `${c.id} · ${c.fixo ? "Já realizado" : c.fase ? "Fase 2" : PESSOAS[c.quem[0]].doc}`;
+  document.getElementById("d-titulo").textContent = c.titulo;
+  document.getElementById("d-tags").innerHTML = `${avatares(c.quem)} <span class="tag frente-t">${esc(c.frente)}</span>` + (c.req || []).map(r => `<span class="tag">${r}</span>`).join("");
+  const b = [`<div><h4>Responsável</h4><p>${nomesDe(c.quem)}</p></div>`];
+  if (c.pronto) b.push(`<div><h4>Pronto quando</h4><p>${esc(c.pronto)}</p></div>`);
+  if (c.pr) b.push(`<div><h4>Entregue em</h4><p>${esc(c.pr)}</p></div>`);
+  if (c.depende) b.push(`<div><h4>Depende de</h4><p>${esc(c.depende)}</p></div>`);
+  if (c.nota) b.push(`<div><h4>Observação</h4><p>${esc(c.nota)}</p></div>`);
+  if (c.decisao) b.push(`<div><h4>Decisão em aberto</h4><p>${esc(c.decisao)}. O time decide antes de fechar o card.</p></div>`);
+  const lm = c.fixo ? "" : linhaMudanca(c);
+  if (lm) b.push(`<div><h4>Última mudança</h4><p>${lm}</p></div>`);
+  if (!c.fixo) b.push(`<div><h4>Formato do card</h4><pre class="formato">${esc(formatoCard(c))}</pre></div>`);
+  document.getElementById("d-corpo").innerHTML = b.join("");
+  const sel = document.getElementById("d-coluna");
+  sel.innerHTML = COLUNAS.map(k => `<option value="${k.id}" ${col === k.id ? "selected" : ""}>${k.nome}</option>`).join("");
+  sel.disabled = !podeEditar || !!c.fixo;
+  document.getElementById("d-copiar").hidden = !!c.fixo;
+}
+function formatoCard(c) {
+  const l = [`${c.id} · ${c.titulo}`, `Frente: ${c.frente} · Responsável: ${nomesDe(c.quem)}`];
+  if (c.req && c.req.length) l.push(`Requisitos: ${c.req.join(", ")}`);
+  if (c.pronto) l.push(`Pronto quando: ${c.pronto}`);
+  return l.join("\n");
+}
+function abrir(id) {
+  abertoId = id;
+  preencherDialogo(id);
+  document.getElementById("dlg").showModal();
+}
+
+// Eventos (delegados, ligados uma vez)
+const quadro = document.getElementById("quadro");
+quadro.addEventListener("change", e => {
+  const cb = e.target.closest("[data-feita]");
+  if (!cb) return;
+  const ok = mover(cb.dataset.feita, cb.checked ? "pronto" : "revisao");
+  if (!ok) cb.checked = !cb.checked;
+});
+quadro.addEventListener("click", e => {
+  if (e.target.closest(".feita")) return;
+  const card = e.target.closest(".card");
+  if (card) abrir(card.dataset.id);
+});
+quadro.addEventListener("keydown", e => {
+  const card = e.target.closest(".card");
+  if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrir(card.dataset.id); }
+});
+quadro.addEventListener("dragstart", e => {
+  const card = e.target.closest(".card");
+  if (!card || !podeEditar) { e.preventDefault(); return; }
+  arrastado = card.dataset.id;
+  card.classList.add("arrastando");
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", arrastado);
+});
+quadro.addEventListener("dragend", () => {
+  arrastado = null;
+  document.querySelectorAll(".arrastando, .alvo").forEach(el => el.classList.remove("arrastando", "alvo"));
+  if (renderPendente) { renderPendente = false; renderQuadro(); }
+});
+quadro.addEventListener("dragover", e => {
+  const col = e.target.closest(".coluna");
+  if (!col || !arrastado) return;
+  e.preventDefault();
+  document.querySelectorAll(".alvo").forEach(el => el !== col && el.classList.remove("alvo"));
+  col.classList.add("alvo");
+});
+quadro.addEventListener("drop", e => {
+  const col = e.target.closest(".coluna");
+  if (!col) return;
+  e.preventDefault();
+  const id = e.dataTransfer.getData("text/plain") || arrastado;
+  arrastado = null;
+  document.querySelectorAll(".arrastando, .alvo").forEach(el => el.classList.remove("arrastando", "alvo"));
+  renderPendente = false;
+  if (id && !mover(id, col.dataset.coluna)) renderQuadro();
+});
+document.getElementById("filtros").addEventListener("click", e => {
+  const b = e.target.closest("[data-filtro]");
+  if (!b) return;
+  filtro = b.dataset.filtro;
+  renderFiltros();
+  renderQuadro();
+});
+document.getElementById("d-coluna").addEventListener("change", e => {
+  if (!mover(abertoId, e.target.value)) e.target.value = colunaDe(porId[abertoId]);
+});
+const dlg = document.getElementById("dlg");
+document.getElementById("d-fechar").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => { abertoId = null; });
+document.getElementById("d-copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(formatoCard(porId[abertoId])); avisar("Card copiado."); }
+  catch (e) { avisar("Não deu para copiar. Selecione o texto do card."); }
+});
+
+// Conexão com o banco compartilhado
+function aplicarSnapshot(snap) {
+  const vistos = new Set();
+  snap.docs.forEach(d => {
+    const v = d.data() || {};
+    const c = porId[d.id];
+    if (!c || c.fixo || !NOME_COLUNA[v.coluna]) return;
+    vistos.add(d.id);
+    estado[d.id] = { coluna: v.coluna, por: typeof v.por === "string" ? v.por : null, em: typeof v.em === "string" ? v.em : null };
+  });
+  if (!snap.metadata.fromCache) Object.keys(estado).forEach(id => { if (!vistos.has(id)) delete estado[id]; });
+  renderTudo();
+  atualizarNomes();
+}
+
+function modoLocal() {
+  try { Object.assign(estado, JSON.parse(localStorage.getItem("supababy-quadro-v2") || "{}")); } catch (e) {}
+  podeEditar = true;
+  setModo("local", "Modo local", "Este arquivo está aberto fora do Claude. As mudanças ficam só neste navegador. Para o time ver, use o quadro compartilhado no Claude.");
+  renderTudo();
+}
+
+async function conectar() {
+  const claudeApi = window.claude;
+  if (!claudeApi || typeof claudeApi.use !== "function") { modoLocal(); return; }
+  const timer = setTimeout(() => {
+    if (modo === "carregando") setModo("erro", "Sem conexão ainda", "Ainda não deu para carregar o quadro compartilhado. O que aparece pode estar desatualizado.");
+  }, 10000);
+  try {
+    [db, user] = await Promise.all([claudeApi.use("db"), claudeApi.use("user")]);
+  } catch (e) { db = null; }
+  if (!db) {
+    clearTimeout(timer);
+    setModo("leitura", "Somente leitura", "Entre na sua conta do Claude para mover e marcar cards.");
+    renderTudo();
+    return;
+  }
+  let pode = null;
+  if (user) {
+    try { meuId = await user.id(); } catch (e) {}
+    try { pode = await user.can("data.write"); } catch (e) {}
+  }
+  db.collection("cards").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) {
+      clearTimeout(timer);
+      if (modo !== "online" && modo !== "leitura") {
+        podeEditar = pode !== false;
+        if (podeEditar) setModo("online", "Sincronizado com o time", "");
+        else setModo("leitura", "Somente leitura", "Seu acesso a este quadro é só de leitura. Peça ao dono do quadro acesso de Contribuidor ou Editor para mover e marcar cards.");
+      }
+    }
+    aplicarSnapshot(snap);
+  }, err => {
+    clearTimeout(timer);
+    podeEditar = false;
+    setModo("erro", "Sem conexão", "O quadro perdeu a conexão com os dados compartilhados. Recarregue a página para tentar de novo.");
+    renderTudo();
+  });
+}
+
+renderTudo();
+conectar();
+}
+</script>
+</body>
+</html>
