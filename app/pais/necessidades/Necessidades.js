@@ -11,7 +11,8 @@ import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
-import CartaoRecorrencia from "@/components/pais/CartaoRecorrencia";
+import { erroApi } from "@/lib/exemplos/erro";
+import CartaoRecorrencia, { AVISO_HORARIOS_IGNORADOS } from "@/components/pais/CartaoRecorrencia";
 import FormAusencia from "@/components/pais/FormAusencia";
 import FormNecessidade from "@/components/pais/FormNecessidade";
 import NecessidadeLinha from "@/components/pais/NecessidadeLinha";
@@ -26,7 +27,7 @@ const ABAS = [
   { id: "ausencias", rotulo: "Ausências" },
 ];
 const ORDEM_STATUS = { ativa: 0, pausada: 1, cancelada: 2 };
-const MOTIVO_SEM_TURMA = "A criança ainda não tem turma. Aguarde o coordenador.";
+const MOTIVO_SEM_TURMA = erroApi("SEM_TURMA").mensagem;
 
 const textoSuspensasDepois = (n) =>
   n == null ? "" : n === 0 ? " Nenhuma necessidade pendente caiu neste período." : n === 1 ? " 1 necessidade ficou suspensa." : ` ${n} necessidades ficaram suspensas.`;
@@ -46,11 +47,14 @@ export default function Necessidades() {
   const areaFormulario = useRef(null);
   const botaoNova = useRef(null);
   const botaoAusencia = useRef(null);
+  const origemDoFormulario = useRef(null); // quem abriu o formulário, para devolver o foco ao cancelar
 
   const criancas = useCarga(() => listarCriancas(), "criancas");
   const lista = criancas.dados;
   const crianca = lista?.find((c) => c.id === escolhida) ?? lista?.[0] ?? null;
   const id = crianca?.id;
+  const idAtual = useRef(null);
+  idAtual.current = id ?? null;
   const semTurma = crianca != null && crianca.turma_id == null;
 
   const necessidades = useCarga(() => (id ? listarNecessidades(id, diaAtual) : Promise.resolve(null)), `n|${id}|${diaAtual}`);
@@ -68,37 +72,61 @@ export default function Necessidades() {
   }
 
   function abrirFormulario(novo) {
+    origemDoFormulario.current = document.activeElement;
     setFormulario(novo);
     setAviso(null);
     setTimeout(() => areaFormulario.current?.querySelector("input, button, textarea")?.focus(), 0);
   }
 
-  function fecharFormulario(botao) {
+  function fecharFormulario(reserva) {
     setFormulario(null);
-    setTimeout(() => botao?.current?.focus(), 0);
+    setTimeout(() => {
+      const origem = origemDoFormulario.current;
+      (origem?.isConnected ? origem : reserva?.current)?.focus();
+    }, 0);
   }
 
+  // Se a pessoa trocou de criança durante o envio, o resultado não pertence à tela atual.
+  const deOutraCrianca = (resultado) => resultado.crianca_id !== idAtual.current;
+
   function aoSalvarNecessidade({ tipo, resultado }) {
+    if (deOutraCrianca(resultado)) return;
     setFormulario(null);
     if (tipo === "avulsa") {
       setDia(diaSP(resultado.previsto_para) === hoje ? null : diaSP(resultado.previsto_para));
       setAba("dia");
       necessidades.recarregar({ silencioso: true });
-      setAviso({ mensagem: `Necessidade enviada para ${diaHoraTexto(resultado.previsto_para)}. A equipe já pode vê-la.` });
+      setAviso({
+        mensagem: resultado.situacao === "suspensa"
+          ? `Necessidade enviada para ${diaHoraTexto(resultado.previsto_para)}. Esse horário cai na ausência avisada, então a equipe não recebe essa pendência.`
+          : `Necessidade enviada para ${diaHoraTexto(resultado.previsto_para)}. A equipe já pode vê-la.`,
+      });
     } else if (tipo === "recorrencia") {
       setAba("repeticoes");
+      // A série que o POST devolveu já traz os horarios_ignorados: entra na lista agora e o aviso sai junto com a confirmação.
+      recorrencias.definir((atual) => [...(atual ?? []).filter((s) => s.id !== resultado.id), resultado]);
       recorrencias.recarregar({ silencioso: true });
       necessidades.recarregar({ silencioso: true });
-      setAviso({ mensagem: "Repetição criada. Ela gera as necessidades dos próximos dias." });
+      const ignorados = resultado.horarios_ignorados ?? [];
+      setAviso({
+        mensagem: ignorados.length > 0 ? `Repetição criada. ${AVISO_HORARIOS_IGNORADOS}` : "Repetição criada. Ela gera as necessidades dos próximos dias.",
+        ignorados,
+      });
     } else {
       setAba("repeticoes");
       recorrencias.definir((atual) => (atual ?? []).map((s) => (s.id === resultado.id ? resultado : s)));
       necessidades.recarregar({ silencioso: true });
-      setAviso({ mensagem: "Repetição atualizada. As necessidades futuras foram refeitas com a regra nova." });
+      setAviso({
+        mensagem: resultado.status === "pausada"
+          ? "Repetição atualizada. Ela segue pausada: nada novo é criado até você retomar."
+          : "Repetição atualizada. As necessidades futuras foram refeitas com a regra nova.",
+        ignorados: resultado.horarios_ignorados ?? [],
+      });
     }
   }
 
   function aoSalvarAusencia({ ausencia, suspensas }) {
+    if (deOutraCrianca(ausencia)) return;
     setFormulario(null);
     setAba("ausencias");
     ausencias.recarregar({ silencioso: true });
@@ -110,6 +138,7 @@ export default function Necessidades() {
     setOcupado(true);
     try {
       const nova = await alterarRecorrencia(serie.id, { status });
+      if (deOutraCrianca(nova)) return;
       recorrencias.definir((atual) => (atual ?? []).map((s) => (s.id === nova.id ? nova : s)));
       necessidades.recarregar({ silencioso: true });
       setAviso({
@@ -148,12 +177,13 @@ export default function Necessidades() {
         <>
           <SeletorCrianca criancas={lista} selecionada={crianca.id} aoEscolher={escolherCrianca} />
 
-          {semTurma && <MensagemErro tipo="aviso" mensagem={MOTIVO_SEM_TURMA} />}
+          {semTurma && <MensagemErro id="motivo-sem-turma" tipo="aviso" mensagem={MOTIVO_SEM_TURMA} />}
 
           <div className="sb-controles">
             <div className="sb-grupo">
               <BotaoAdesivo
                 ref={botaoNova} variante="primario" icone="mais" disabled={semTurma || formulario != null}
+                aria-describedby={semTurma ? "motivo-sem-turma" : undefined}
                 onClick={() => abrirFormulario({ tipo: "nova", repetindo: false })}
               >
                 Nova necessidade<span className="sb-so-leitor"> para {primeiroNome(crianca.nome)}</span>
@@ -165,7 +195,15 @@ export default function Necessidades() {
           </div>
 
           <div ref={areaAviso} tabIndex={-1} className="sb-aviso-foco">
-            {aviso && <MensagemErro tipo="aviso" mensagem={aviso.mensagem} />}
+            {aviso && (
+              <MensagemErro tipo="aviso" mensagem={aviso.mensagem}>
+                {aviso.ignorados?.length > 0 && (
+                  <ul className="sb-ignorados" aria-label="Dias e horários sem dose nova">
+                    {aviso.ignorados.map((h) => <li key={h}><time dateTime={h}>{diaHoraTexto(h)}</time></li>)}
+                  </ul>
+                )}
+              </MensagemErro>
+            )}
           </div>
 
           {formulario && (
@@ -176,7 +214,7 @@ export default function Necessidades() {
                 <FormNecessidade
                   key={`${crianca.id}-${formulario.serie?.id ?? "nova"}`} crianca={crianca} serie={formulario.serie}
                   iniciarRepetindo={formulario.repetindo} aoSalvar={aoSalvarNecessidade}
-                  aoCancelar={() => fecharFormulario(formulario.serie ? null : botaoNova)}
+                  aoCancelar={() => fecharFormulario(botaoNova)}
                 />
               )}
             </div>
@@ -191,7 +229,7 @@ export default function Necessidades() {
           {aba === "dia" && (
             <section aria-labelledby="titulo-dia" className="sb-secao">
               <div className="sb-controles">
-                <h2 id="titulo-dia">{diaAtual === hoje ? "Hoje" : "Necessidades do dia"}</h2>
+                <h2 id="titulo-dia" tabIndex={-1}>{diaAtual === hoje ? "Hoje" : "Necessidades do dia"}</h2>
                 <div className="sb-grupo" role="group" aria-label="Escolher o dia">
                   <BotaoAdesivo variante="discreto" icone="esquerda" aria-label="Dia anterior" onClick={() => setDia(somaDias(diaAtual, -1))}>
                     <span className="sb-so-leitor">Dia anterior</span>
@@ -199,7 +237,11 @@ export default function Necessidades() {
                   <BotaoAdesivo variante="discreto" icone="direita" aria-label="Próximo dia" onClick={() => setDia(somaDias(diaAtual, 1))}>
                     <span className="sb-so-leitor">Próximo dia</span>
                   </BotaoAdesivo>
-                  {diaAtual !== hoje && <BotaoAdesivo variante="discreto" onClick={() => setDia(null)}>Voltar para hoje</BotaoAdesivo>}
+                  {diaAtual !== hoje && (
+                    <BotaoAdesivo variante="discreto" onClick={() => { setDia(null); setTimeout(() => document.getElementById("titulo-dia")?.focus(), 0); }}>
+                      Voltar para hoje
+                    </BotaoAdesivo>
+                  )}
                 </div>
               </div>
               <p aria-live="polite">{diaPorExtenso(diaAtual)}</p>
@@ -222,7 +264,7 @@ export default function Necessidades() {
             <section aria-labelledby="titulo-repeticoes" className="sb-secao">
               <div className="sb-controles">
                 <h2 id="titulo-repeticoes">Repetições</h2>
-                <BotaoAdesivo icone="repetir" disabled={semTurma || formulario != null} onClick={() => abrirFormulario({ tipo: "nova", repetindo: true })}>
+                <BotaoAdesivo icone="repetir" disabled={semTurma || formulario != null} aria-describedby={semTurma ? "motivo-sem-turma" : undefined} onClick={() => abrirFormulario({ tipo: "nova", repetindo: true })}>
                   Nova repetição<span className="sb-so-leitor"> para {primeiroNome(crianca.nome)}</span>
                 </BotaoAdesivo>
               </div>

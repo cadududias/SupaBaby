@@ -27,6 +27,7 @@ export default function CartaoRecorrencia({ serie, aoMudarStatus, aoEditar, ocup
   const [erro, setErro] = useState(null);
   const [trabalhando, setTrabalhando] = useState(false);
   const botaoCancelar = useRef(null);
+  const grupoConfirma = useRef(null);
   const cancelada = serie.status === "cancelada";
   const ignorados = serie.horarios_ignorados ?? [];
 
@@ -80,7 +81,7 @@ export default function CartaoRecorrencia({ serie, aoMudarStatus, aoEditar, ocup
       {cancelada ? (
         <p className="sb-recorrencia__fim">Esta repetição foi cancelada e não pode mais ser alterada.</p>
       ) : confirmando ? (
-        <div className="sb-recorrencia__confirma" role="group" aria-label="Confirmar o cancelamento">
+        <div ref={grupoConfirma} tabIndex={-1} className="sb-recorrencia__confirma" role="group" aria-label="Confirmar o cancelamento">
           <p>Cancelar esta repetição? Ela não pode ser retomada e as necessidades futuras dela somem. O histórico fica.</p>
           <div className="sb-formulario__acoes">
             <BotaoAdesivo variante="perigo" icone="fechar" disabled={trabalhando} onClick={() => mudar("cancelada")}>
@@ -99,7 +100,7 @@ export default function CartaoRecorrencia({ serie, aoMudarStatus, aoEditar, ocup
           <BotaoAdesivo icone="editar" disabled={trabalhando || ocupado} onClick={() => aoEditar(serie)}>
             Editar<span className="sb-so-leitor"> repetição</span>
           </BotaoAdesivo>
-          <BotaoAdesivo ref={botaoCancelar} variante="perigo" icone="fechar" disabled={trabalhando || ocupado} onClick={() => setConfirmando(true)}>
+          <BotaoAdesivo ref={botaoCancelar} variante="perigo" icone="fechar" disabled={trabalhando || ocupado} onClick={() => { setConfirmando(true); setTimeout(() => grupoConfirma.current?.focus(), 0); }}>
             Cancelar<span className="sb-so-leitor"> repetição</span>
           </BotaoAdesivo>
         </div>

@@ -50,6 +50,7 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
       clearTimeout(t);
     };
   }, [chave, crianca.id, inicio, fim]);
+  const periodoErrado = erro?.codigo === "PERIODO_INVALIDO";
   const previaAtual = chave && previa.chave === chave ? previa : null;
 
   async function enviar(e) {
@@ -78,16 +79,16 @@ export default function FormAusencia({ crianca, aoSalvar, aoCancelar }) {
       <form className="sb-formulario" onSubmit={enviar}>
         <label>
           Motivo
-          <input ref={campoMotivo} name="motivo" required autoComplete="off" placeholder="Ex.: febre, consulta, viagem" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <input ref={campoMotivo} name="motivo" required autoComplete="off" placeholder="Ex.: febre, consulta médica" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
         </label>
         <div className="sb-duas-colunas">
           <label>
             Início
-            <input type="datetime-local" name="inicio" required value={inicio} onChange={(e) => setInicio(e.target.value)} />
+            <input type="datetime-local" name="inicio" required value={inicio} onChange={(e) => setInicio(e.target.value)} aria-invalid={periodoErrado ? "true" : undefined} aria-describedby={periodoErrado ? idErro : undefined} />
           </label>
           <label>
             Fim
-            <input type="datetime-local" name="fim" required value={fim} onChange={(e) => setFim(e.target.value)} />
+            <input type="datetime-local" name="fim" required value={fim} onChange={(e) => setFim(e.target.value)} aria-invalid={periodoErrado ? "true" : undefined} aria-describedby={periodoErrado ? idErro : undefined} />
           </label>
         </div>
         <CampoArquivo

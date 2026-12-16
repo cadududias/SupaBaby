@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { agora, alterarRecorrencia, criarRecorrencia, enviarNecessidade } from "@/lib/exemplos/api";
 import { erroApi } from "@/lib/exemplos/erro";
 import { diaSP } from "@/lib/exemplos/regras-exemplo";
@@ -34,7 +34,6 @@ export default function FormNecessidade({ crianca, serie, iniciarRepetindo = fal
   const editando = Boolean(serie);
   const idErro = useId();
   const idAjudaReceita = useId();
-  const primeiroCampo = useRef(null);
 
   const [categoria, setCategoria] = useState(serie?.categoria ?? null);
   const [prioridade, setPrioridade] = useState(serie?.prioridade ?? "normal");
@@ -65,7 +64,6 @@ export default function FormNecessidade({ crianca, serie, iniciarRepetindo = fal
     setCategoria(valor);
     setProblema(null);
     if (!COM_REGUA.includes(valor)) setMl(0);
-    setTimeout(() => primeiroCampo.current?.focus(), 0);
   }
 
   async function enviar(e) {
@@ -181,7 +179,7 @@ export default function FormNecessidade({ crianca, serie, iniciarRepetindo = fal
             <label>
               {medicacao ? "Como dar o remédio" : "Descrição"}
               <textarea
-                ref={primeiroCampo} name="descricao" required rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)}
+                name="descricao" required rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)}
                 placeholder={medicacao ? "Ex.: depois do almoço, com um pouco de água" : "Ex.: mamadeira morna, sem bico ortodôntico"}
               />
             </label>
