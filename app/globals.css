@@ -352,3 +352,75 @@ img, svg { display: block; max-width: 100%; }
   background: var(--sb-painel); border: 2px solid var(--sb-linha-forte); border-radius: var(--sb-raio); box-shadow: var(--sb-sombra);
 }
 .sb-acesso__simbolo { width: 64px; height: 64px; }
+
+/* ---------- 15. Área dos pais (T17) ---------- */
+.sb-categoria--humor { --c-cor: #B0447A; --c-fundo: #FFE6F1; }
+.sb-categoria--ocorrencia { --c-cor: var(--sb-erro-texto); --c-fundo: var(--sit-nao-executada-fundo); }
+
+.sb-titulo-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sb-voltar { justify-self: start; margin-left: -12px; }
+
+/* Seletor de criança (Hoje) */
+.sb-seletor { display: flex; gap: 8px; flex-wrap: wrap; }
+.sb-seletor__item {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--sb-toque); padding: 4px 16px 4px 6px;
+  border: 2px solid var(--sb-linha-forte); border-radius: var(--sb-raio-pilula); background: var(--sb-painel); font-weight: 800;
+}
+.sb-seletor__item[aria-pressed="true"] { background: var(--sb-suave); border-color: var(--sb-acao); }
+.sb-avatar {
+  display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--sb-destaque); color: var(--sb-texto); font-weight: 900; font-size: .85rem;
+}
+.sb-avatar--grande { width: 56px; height: 56px; font-size: 1.15rem; }
+
+.sb-controles { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.sb-grupo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Linha do tempo */
+.sb-tempo { display: grid; gap: 12px; }
+.sb-evento { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; }
+.sb-evento__corpo { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.sb-evento__corpo p { color: var(--sb-texto); }
+.sb-evento__hora { font-weight: 900; color: var(--sb-mudo) !important; font-size: .9rem; }
+.sb-evento__titulo { font-weight: 800; }
+.sb-evento__titulo .sb-icone { display: inline-block; vertical-align: -4px; }
+.sb-evento__ausencia { display: inline-flex; align-items: center; gap: 6px; color: var(--sit-suspensa-texto) !important; font-weight: 700; }
+.sb-evento__justificativa { font-size: .95rem; }
+.sb-ocorrencia-fixa { border-width: 3px; }
+.sb-ocorrencia-fixa__lista { display: grid; gap: 12px; }
+.sb-ocorrencia-fixa__lista p { color: var(--sb-texto); }
+.sb-contagem { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.sb-contagem li { color: var(--sb-texto); }
+.sb-atualizado { text-align: center; }
+.sb-vazio { text-align: center; }
+
+/* Crianças */
+.sb-lista-criancas { display: grid; gap: 12px; }
+.sb-crianca { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; }
+.sb-crianca__dados { display: grid; gap: 2px; min-width: 0; }
+.sb-crianca__acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-turma-etiqueta { display: inline-block; font-weight: 800; font-size: .85rem; color: var(--sb-texto); }
+.sb-turma-etiqueta--espera { color: var(--sit-pendente-texto); }
+
+.sb-formulario { display: grid; gap: 16px; }
+.sb-formulario__acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Ficha de saúde */
+.sb-ficha-pilulas { display: grid; gap: 16px; }
+.sb-ficha-pilulas h3 { margin-bottom: 6px; }
+.sb-chip-grande {
+  display: inline-block; padding: 10px 16px; border-radius: var(--sb-raio-pequeno); background: var(--sit-pendente-fundo);
+  border: 2px solid var(--sit-pendente-borda); color: var(--sit-pendente-texto); font-weight: 800; font-size: 1.05rem;
+}
+.sb-lista-def { display: grid; gap: 4px; }
+.sb-lista-def dt { color: var(--sb-mudo); font-size: .875rem; font-weight: 800; margin-top: 10px; }
+.sb-lista-def dt:first-child { margin-top: 0; }
+.sb-lista-def dd { font-weight: 700; color: var(--sb-texto); }
+
+/* Avisos */
+.sb-lista-avisos { display: grid; gap: 12px; }
+.sb-aviso { display: flex; gap: 14px; align-items: flex-start; }
+.sb-aviso__corpo { display: grid; gap: 6px; min-width: 0; justify-items: start; }
+.sb-aviso__corpo h2 { font-size: 1.1rem; }
+.sb-aviso__novo { color: var(--sb-acao); }
+.sb-aviso__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
