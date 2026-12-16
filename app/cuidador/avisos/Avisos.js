@@ -1,22 +1,16 @@
 "use client";
 
-import { useAvisos } from "@/components/acesso/avisos";
+import usePaginaAvisos from "@/components/acesso/usePaginaAvisos";
 import { atualizarContadores } from "@/components/acesso/contadores";
 import { useState } from "react";
-import { agora, listarCriancas, listarNotificacoes, marcarNotificacaoLida } from "@/lib/exemplos/api";
+import { agora, marcarNotificacaoLida } from "@/lib/exemplos/api";
 import { diaSP } from "@/lib/exemplos/tempo";
 import BotaoAdesivo from "@/components/ui/BotaoAdesivo";
 import Cartao from "@/components/ui/Cartao";
 import Carregando from "@/components/ui/Carregando";
 import Icone from "@/components/ui/Icone";
 import MensagemErro from "@/components/ui/MensagemErro";
-import useCarga from "@/components/pais/useCarga";
 import { quandoTexto } from "@/components/pais/formatar";
-
-const carregar = async () => {
-  const [avisos, criancas] = await Promise.all([listarNotificacoes(), listarCriancas()]);
-  return { avisos, nomes: Object.fromEntries(criancas.map((c) => [c.id, c.nome])) };
-};
 
 // Avisos que o cuidador recebe (RF20): necessidade próxima ou atrasada. Qualquer outro tipo vira "Aviso".
 const TITULOS = {
@@ -26,8 +20,7 @@ const TITULOS = {
 };
 
 export default function Avisos() {
-  const { dados, erro, carregando, recarregar, definir } = useCarga(carregar, "avisos-cuidador");
-  useAvisos(recarregar);
+  const { dados, erro, carregando, recarregar, definir, recentes, anteriores } = usePaginaAvisos();
   const [erroLeitura, setErroLeitura] = useState(null);
   const hoje = diaSP(agora());
 
@@ -48,8 +41,8 @@ export default function Avisos() {
   return (
     <main className="sb-pagina" aria-labelledby="titulo-avisos">
       <div>
-        <h1 id="titulo-avisos">Avisos</h1>
-        {dados && <p>{naoLidos === 0 ? "Tudo em dia." : naoLidos === 1 ? "1 aviso não lido." : `${naoLidos} avisos não lidos.`}</p>}
+        <h1 id="titulo-avisos" tabIndex={-1}>Avisos</h1>
+        {dados && <p>{naoLidos === 0 ? "Nenhum aviso não lido nesta página." : naoLidos === 1 ? "1 aviso não lido nesta página." : `${naoLidos} avisos não lidos nesta página.`}</p>}
       </div>
 
       {carregando && <Carregando rotulo="Buscando avisos…" bloco />}
@@ -93,6 +86,12 @@ export default function Avisos() {
             );
           })}
         </ul>
+      )}
+      {(recentes || anteriores) && (
+        <nav className="sb-grupo" aria-label="Páginas de avisos">
+          {recentes && <BotaoAdesivo onClick={recentes}>Mais recentes</BotaoAdesivo>}
+          {anteriores && <BotaoAdesivo onClick={anteriores}>Mais antigos</BotaoAdesivo>}
+        </nav>
       )}
     </main>
   );

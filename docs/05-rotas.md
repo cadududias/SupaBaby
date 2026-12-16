@@ -82,6 +82,7 @@ A tela usa `tipo` e `registro_id` juntos como chave. A agenda serve para o resum
 | GET | `/api/criancas/[id]/ausencias` | Pais | `?previa=true&inicio=...&fim=...` | 200 `{suspensas}` com as pendências em todo o intervalo, do início inclusivo ao fim exclusivo | 422 período inválido |
 | POST | `/api/criancas/[id]/ausencias` | Pais | `{motivo,inicio,fim,atestado_path?}` | 201 ausência com ID, `crianca_id` e `suspensas` recontadas antes da gravação (`null` se a contagem falhar) | 422 fim anterior ou igual ao início |
 | GET | `/api/notificacoes` | Destinatário | — | 200 lista dos próprios avisos, mais recentes primeiro | 401 |
+| GET | `/api/notificacoes` | Destinatário | `?pagina=true` e, nas páginas seguintes, `antes` e `id` de `proxima` | 200 `{avisos,proxima}`, até 50 itens, cursor nulo na última página | 400, 401 |
 | GET | `/api/notificacoes` | Destinatário | `?resumo=true` | 200 `{naoLidos}` de todas as crianças do destinatário | 401 |
 | PATCH | `/api/notificacoes/[id]` | Destinatário | `{lida:true}` | 200 `{id,lida_em}` | 404 |
 

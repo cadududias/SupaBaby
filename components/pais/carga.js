@@ -34,7 +34,7 @@ export function criarCarga(chave, carregar, setEstado) {
     // Caso contrário, reconsulta para não perder itens que chegaram via Realtime.
     if (leitura.invalidada) return recarregar({ silencioso: true });
     setEstado(resultado);
-    if (leitura.repetir) return recarregar({ silencioso: true });
+    if (leitura.repetir) void recarregar({ silencioso: true });
   }
 
   function definir(novo, inicial = null) {
